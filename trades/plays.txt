@@ -1,0 +1,345 @@
+# What `cookbook play` does beside the commands that a page shows under "Try it", in their order. An example that is not here is
+# played as its page says.
+#
+#   first <command>                played before those of the page
+#   last <command>                 played after them
+#   ends <command>                 this command of the page and the next ones are for the reader: two computers, or files of theirs
+#   leaves <command>               this one alone is left out
+#   stays <command> | <text>       it does not end: it stays beside the next ones, that start once it has said this, or after a second
+#   types <command> | <line> | <line>   what somebody types while it runs, a line a second. A line that is `…` is a pause
+#   fills <hole> | <command>       the first word of the last line that this command says goes in the place of the hole
+#   takes <time>                   told before it starts
+#   asks <what>                    it cannot be played without it, and says so
+#
+# A command is named by its beginning. One that its page no longer has is a fault, that the tests of the command find.
+
+[send-file]
+stays send-file receive | waiting for files
+
+[signed-journal]
+first signed-journal keygen my.secret my.public
+last sed -i.bak "s/200/20/" journal
+last signed-journal check my.public journal
+
+[device-update]
+first device-update keygen my.secret my.public
+last device-update install my.public v1.update device
+
+[signed-folder]
+first signed-folder keygen my.secret my.public
+
+[sign-files]
+first sign-files keygen my.secret my.public
+last cp sample/access.log changed.log && echo "one line more" >> changed.log
+last sign-files verify my.public changed.log access.sig
+
+[safe-key]
+last safe-key accept main.public laptop.certificate alarm
+
+[ticket-doors]
+ends mkdir doors
+
+[firmware-update]
+leaves firmware-update measure
+
+[sensor-hub]
+ends sensor-hub new-key house/sensors
+
+[price-table]
+ends printf
+
+[collect-logs]
+ends collect-logs new-key
+
+[share-work]
+ends share-work new-key
+
+[game-server]
+ends game-server new-key
+
+[carry-news]
+ends carry-news new-key
+
+[live-prices]
+ends live-prices new-keys
+
+[message-server]
+ends mkdir people
+
+[job-queue]
+ends mkdir
+
+[signed-webhooks]
+ends signed-webhooks new-secret
+
+[small-messages]
+ends small-messages learn
+
+[change-dictionary]
+ends change-dictionary learn
+
+[weather-stations]
+stays weather-stations station | batches waiting here
+stays weather-stations office | hill-1
+takes up to two minutes: the station gathers a minute of measures before it calls
+
+[remote-switch]
+stays remote-switch serve 127.0.0.1:5566 | waiting for orders
+stays attack-a-call replay | give 127.0.0.1:7200
+stays remote-switch serve 127.0.0.1:7201 | waiting for orders
+
+[private-line]
+stays private-line warehouse | waiting for calls
+
+[attack-a-call]
+first mkdir -p people && echo "blue mug: 12" > mugs.txt
+first private-line new-keys warehouse
+first private-line new-keys till
+first cp till.public people
+first private-line warehouse 127.0.0.1:7300 warehouse.secret people mugs.txt
+stays private-line warehouse | waiting for calls
+stays attack-a-call replay | give 127.0.0.1:7200
+ends python3
+
+[private-chat]
+stays private-chat wait | waiting for a friend
+types private-chat wait | the buyer says yes
+types private-chat call | thank you
+
+[two-of-three]
+takes about ten seconds
+
+[make-key-together]
+takes up to half a minute
+
+[sign-together]
+takes about half a minute
+
+[sealed-files]
+fills <the last seal> | sealed-files house/register add
+
+[stock-service]
+stays stock-service serve | waiting at
+
+[compare-tables]
+ends compare-tables lines
+
+[login-codes]
+leaves login-codes new bob.login
+
+[api-tokens]
+fills <token> | api-tokens issue
+last api-tokens check keys <token>
+
+[invitations]
+fills <code> | invitations guests invite
+
+[form-guard]
+stays form-guard serve
+last cat messages/*
+
+[receive-uploads]
+stays receive-uploads inbox
+
+[serve-pages]
+stays serve-pages sample
+
+[serve-videos]
+stays serve-videos serve videos
+last curl -so /dev/null -w "%{http_code}\n" "http://127.0.0.1:8080$(serve-videos link videos film.mp4 48)"
+
+[shop-watch]
+stays serve-chain | block 112
+stays shop-watch watch | order-17: paid
+takes about twenty seconds: a block comes every five
+
+[was-i-paid]
+last was-i-paid check regtest sample/headers.hex sample/transaction.hex proof.json bcrt1qjy4eldg62rj0sdh42sykakh0hw9u06wcdycesa counted.txt
+
+[private-chain]
+stays private-chain 18443
+
+[mine-by-hand]
+types mine-by-hand | mine 16 | send | cheat reward
+
+[publish]
+stays publish send
+types publish send | … | 1042: two lamps | 1043: a chair
+stays publish listen | 1043
+
+[few-at-a-time]
+stays few-at-a-time serve
+
+[ask-table]
+stays ask-table serve
+
+[settings-daemon]
+stays settings-daemon serve
+stays settings-daemon watch
+
+[compressed-log]
+leaves while true
+leaves zstd -dc
+first (for second in 1 2 3; do date; sleep 1; done) | compressed-log logs
+last search-logs ":" logs/*.zst
+
+[zstd-proxy]
+ends python3
+first python3 -m http.server 8000 --bind 127.0.0.1 --directory sample
+first zstd-proxy 127.0.0.1:8080 127.0.0.1:8000
+last curl -so /dev/null -w "%{size_download}\n" http://127.0.0.1:8080/access.log
+last curl -so /dev/null -w "%{size_download}\n" -H "Accept-Encoding: zstd" http://127.0.0.1:8080/access.log
+stays python3 -m http.server
+stays zstd-proxy | in front of
+
+[live-page]
+last curl -N http://127.0.0.1:8081/news
+stays publish send
+types publish send | … | … | 1042: two lamps | 1043: a chair
+stays live-page | the page is at
+stays curl | 1043
+
+[serve-chain]
+stays serve-chain | block 112
+last fetch-block 127.0.0.1:18444 regtest 6b5bab13355004ccc1586b5cbf3e1ed5c282185c3f6224a3538ab642d84978de
+
+[fetch-block]
+first serve-chain 127.0.0.1:18444 regtest sample/blocks.hex
+stays serve-chain | block 112
+
+[get-headers]
+first serve-chain 127.0.0.1:18444 regtest sample/blocks.hex
+stays serve-chain | block 112
+last sleep 10
+last get-headers 127.0.0.1:18444 regtest headers.dat
+takes about fifteen seconds: new blocks come between the two calls
+
+[watch-blocks]
+first serve-chain 127.0.0.1:18444 regtest sample/blocks.hex
+stays serve-chain | block 112
+stays watch-blocks | 114
+takes about fifteen seconds: a block comes every five
+
+[find-nodes]
+first serve-chain 127.0.0.1:18444 regtest sample/blocks.hex
+stays serve-chain | block 112
+
+[record-messages]
+first serve-chain 127.0.0.1:18444 regtest sample/blocks.hex
+stays serve-chain | block 112
+stays record-messages
+
+[receive-snapshot]
+leaves curl -L
+stays receive-snapshot serve | waiting for snapshots
+
+[check-with-lent-coins]
+stays check-with-lent-coins lend
+
+[archive-new-blocks]
+first serve-chain 127.0.0.1:18460 regtest sample/blocks.hex
+stays serve-chain | block 112
+stays archive-new-blocks watch | 114.block
+takes about fifteen seconds: a block comes every five
+
+[follow-node]
+stays follow-node | + 122
+
+[second-opinion]
+leaves second-opinion sample/blocks regtest opinion
+
+[dated-payment]
+leaves dated-payment mainnet
+
+[readable-copy]
+leaves sudo
+
+[fill-block]
+leaves curl
+
+[pack-site]
+asks a web server, Nginx, Apache or Caddy
+
+[mine-next-block]
+asks a Bitcoin node on a test network
+
+[solo-miner]
+asks a Bitcoin node on a test network
+
+[follow-work]
+asks a Bitcoin node on a test network
+
+[run-on-block]
+asks a Bitcoin node
+
+[node-command]
+asks a Bitcoin node
+
+[node-health]
+asks a Bitcoin node
+
+[watch-node]
+asks a Bitcoin node
+
+[compress-files]
+last cmp opened/access.log sample/access.log && echo "the same, bit for bit"
+
+[many-files-in-one]
+last cmp my-coins.json sample/coins.json && echo "my-coins.json: the same file"
+
+[flight-recorder]
+last tail -n 3 flight.log
+
+[sensor-readings]
+last wc -c week.csv house.readings
+
+[sign-messages]
+last sign-messages verify invoices.public "Our account is FR76 3000 4000 0312 3456 7890 144" account.signature
+
+[pack-old-logs]
+last ls old-logs
+
+[block-archive]
+leaves mkdir -p blocks && sed
+first mkdir -p blocks
+first save-block sample/blocks regtest 113 blocks/113.raw
+last block-archive unpack blocks
+
+[night-sync]
+stays night-sync depot | the depot waits
+last cat on-board/tonight.list
+
+[night-alerts]
+stays night-alerts listen | waiting for alerts
+last echo "a star more" >> night/frames/coins.json
+last night-alerts check night/seal.public night/coins.proof night/alerts/dome-*.alert night/frames/coins.json
+
+[trial-draw]
+fills <fingerprint> | trial-draw announce
+fills <seal> | trial-draw next trades/trial-draw/sample/plan.txt pharmacy south
+
+[lot-inspection]
+fills <fingerprint> | lot-inspection announce
+
+[branch-ledger]
+stays branch-ledger serve | the ledger waits for its branches
+
+[site-alarms]
+stays site-alarms serve | the centre waits for its sites
+
+[sealed-posts]
+stays sealed-posts post 127.0.0.1:34841 | the post waits on
+stays sealed-posts post 127.0.0.1:34842 | the post waits on
+stays sealed-posts post 127.0.0.1:34843 | the post waits on
+
+[watch-a-fleet]
+stays watch-a-fleet serve | the watch waits for its machines
+
+[meter-readings]
+stays meter-readings serve | the centre waits for its posts
+
+[ship-to-port]
+stays ship-to-port serve | the watches of bridge wait for the port
+
+[send-run]
+stays send-run serve | the centre waits for its hospitals

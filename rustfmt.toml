@@ -1,0 +1,3 @@
+# Recipes are read on a page: a call that fits on a line stays on it.
+use_small_heuristics = "Max"
+max_width = 100

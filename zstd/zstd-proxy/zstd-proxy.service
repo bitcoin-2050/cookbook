@@ -1,0 +1,11 @@
+[Unit]
+Description=Compresses the pages of my site
+After=network.target
+
+[Service]
+ExecStart=/usr/local/bin/zstd-proxy 127.0.0.1:8080 127.0.0.1:8000
+Restart=always
+DynamicUser=yes
+
+[Install]
+WantedBy=multi-user.target

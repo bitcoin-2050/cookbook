@@ -1,0 +1,37 @@
+[package]
+name = "esp32c3-devices"
+version = "1.0.0"
+authors = ["Mounir R'Quiba"]
+edition = "2024"
+rust-version = "1.100.0"
+license = "Apache-2.0"
+publish = false
+
+# Another processor than the one of your computer: it is not in the workspace of the book.
+[workspace]
+
+[features]
+# For `firmware-update`: the next version of the program, to send by radio to a board that runs the one without it.
+next-version = []
+
+[dependencies]
+bitcoin2050-shrincs = { version = "1.0.0", default-features = false }
+bitcoin2050-zstd = { version = "1.0.0", default-features = false, features = ["compress", "decompress"] }
+chacha20poly1305 = { version = "0.11", default-features = false, features = ["alloc", "zeroize"] }
+curve25519-dalek = { version = "5.1", default-features = false, features = ["zeroize"] }
+embedded-storage = "0.3"
+esp-alloc = { version = "0.12", features = ["esp32c3"] }
+esp-bootloader-esp-idf = { version = "0.7", features = ["embedded-storage", "esp32c3", "unstable-hal"] }
+esp-hal = { version = "1.3", features = ["esp32c3", "unstable"] }
+hkdf = "0.13"
+sha2 = { version = "0.11", default-features = false }
+zeroize = { version = "1.8", default-features = false, features = ["alloc"] }
+
+# Each program takes what it needs of the files of the book.
+[lints.rust]
+dead_code = "allow"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1

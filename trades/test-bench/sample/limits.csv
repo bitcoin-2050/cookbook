@@ -1,0 +1,4 @@
+measure,low,high
+pressure_bar,180,220
+leak_ml_min,0,2.0
+current_a,1.1,1.6

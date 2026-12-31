@@ -1,0 +1,45 @@
+[package]
+name = "cookbook-mempool-cluster"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+bitcoin2050-mempool-cluster.workspace = true
+serde_json.workspace = true
+
+[[bin]]
+name = "order-tasks"
+path = "order-tasks/main.rs"
+
+[[bin]]
+name = "compare-plans"
+path = "compare-plans/main.rs"
+
+[[bin]]
+name = "fail-fast"
+path = "fail-fast/main.rs"
+
+[[bin]]
+name = "offline-pack"
+path = "offline-pack/main.rs"
+
+[[bin]]
+name = "fill-block"
+path = "fill-block/main.rs"
+
+[[bin]]
+name = "free-a-transaction"
+path = "free-a-transaction/main.rs"
+
+[[bin]]
+name = "replace-a-transaction"
+path = "replace-a-transaction/main.rs"
+
+[lints]
+workspace = true

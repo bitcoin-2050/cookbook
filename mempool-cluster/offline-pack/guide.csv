@@ -1,0 +1,29 @@
+content,opened,kilobytes,needs
+map of Brittany,310,18400,
+map of Normandy,240,15200,
+map of Provence,420,21000,
+map of Alsace,130,12800,
+guide of Rennes,180,2400,map of Brittany
+guide of Saint-Malo,390,2100,map of Brittany
+guide of Quimper,90,1900,map of Brittany
+guide of Rouen,210,2300,map of Normandy
+guide of Honfleur,260,1700,map of Normandy
+guide of Marseille,480,3100,map of Provence
+guide of Avignon,350,2600,map of Provence
+guide of Arles,190,2000,map of Provence
+guide of Strasbourg,410,2900,map of Alsace
+guide of Colmar,300,2200,map of Alsace
+walk on the walls,260,900,guide of Saint-Malo
+walk to the old port,330,1100,guide of Marseille
+walk of the painters,120,800,guide of Arles
+walk of the canals,240,950,guide of Colmar
+narrator,0,9500,
+told walk on the walls,170,6200,walk on the walls;narrator
+told walk to the old port,220,7400,walk to the old port;narrator
+told walk of the painters,60,5900,walk of the painters;narrator
+told walk of the canals,150,6600,walk of the canals;narrator
+phrase book,280,700,
+recorded phrases,140,8800,phrase book
+train times,370,1300,
+photographs of Provence,80,46000,guide of Avignon;guide of Arles
+photographs of Alsace,50,38000,guide of Strasbourg

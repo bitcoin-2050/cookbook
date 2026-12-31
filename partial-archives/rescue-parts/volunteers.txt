@@ -1,0 +1,17 @@
+alice 12:0,5
+bruno 12:1,6
+chloe 12:2,8
+dimitri 12:3,9
+elena 12:4,10
+farid 12:5,11
+greta 12:0,6
+hugo 12:1,8
+ines 12:3,10
+jonas 12:4,11
+karim 12:0,9
+lucia 12:1,5
+marek 12:2,3
+nadia 12:4,6
+oscar 12:7,8
+paula 12:9,11
+quentin 12:10,11

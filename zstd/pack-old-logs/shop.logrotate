@@ -1,0 +1,12 @@
+/var/log/shop/*.log {
+    daily
+    dateext
+    rotate 3650
+    nocompress
+    missingok
+    notifempty
+    sharedscripts
+    postrotate
+        nginx -s reopen
+    endscript
+}

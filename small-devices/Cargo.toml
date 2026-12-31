@@ -1,0 +1,75 @@
+[package]
+name = "cookbook-small-devices"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+bitcoin2050-shrincs.workspace = true
+bitcoin2050-zstd.workspace = true
+chacha20poly1305 = { version = "0.11", default-features = false, features = ["alloc", "zeroize"] }
+curve25519-dalek = { version = "5.1", default-features = false, features = ["zeroize"] }
+getrandom.workspace = true
+hkdf = "0.13"
+sha2 = { version = "0.11", default-features = false }
+zeroize = { version = "1.8", default-features = false, features = ["alloc"] }
+
+[dev-dependencies]
+embedded-hal = "1.0"
+embedded-storage = "0.3"
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "drone-telemetry"
+path = "drone-telemetry/main.rs"
+
+[[bin]]
+name = "field-station"
+path = "field-station/main.rs"
+
+[[bin]]
+name = "heart-patch"
+path = "heart-patch/main.rs"
+
+[[bin]]
+name = "flight-recorder"
+path = "flight-recorder/main.rs"
+
+[[bin]]
+name = "firmware-update"
+path = "firmware-update/main.rs"
+
+[[bin]]
+name = "ship-report"
+path = "ship-report/main.rs"
+
+[[bin]]
+name = "gps-collar"
+path = "gps-collar/main.rs"
+
+[[bin]]
+name = "glucose-meter"
+path = "glucose-meter/main.rs"
+
+[[bin]]
+name = "smart-meter"
+path = "smart-meter/main.rs"
+
+[[bin]]
+name = "rescue-messages"
+path = "rescue-messages/main.rs"
+
+[[bin]]
+name = "device-keys"
+path = "device-keys/main.rs"
+
+[[bin]]
+name = "emulated-boards"
+path = "boards/emulators/main.rs"

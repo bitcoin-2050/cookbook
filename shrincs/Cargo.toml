@@ -1,0 +1,51 @@
+[package]
+name = "cookbook-shrincs"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+bitcoin2050-primitives.workspace = true
+bitcoin2050-shrincs.workspace = true
+getrandom.workspace = true
+unicode-normalization = "0.1"
+
+# Which file it is on the disk, that Rust alone does not say on Windows.
+[target.'cfg(windows)'.dependencies]
+winapi-util.workspace = true
+
+[[bin]]
+name = "sign-files"
+path = "sign-files/main.rs"
+
+[[bin]]
+name = "sign-with-state"
+path = "sign-with-state/main.rs"
+
+[[bin]]
+name = "license-keys"
+path = "license-keys/main.rs"
+
+[[bin]]
+name = "device-update"
+path = "device-update/main.rs"
+
+[[bin]]
+name = "signed-folder"
+path = "signed-folder/main.rs"
+
+[[bin]]
+name = "signed-journal"
+path = "signed-journal/main.rs"
+
+[[bin]]
+name = "safe-key"
+path = "safe-key/main.rs"
+
+[lints]
+workspace = true

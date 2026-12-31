@@ -1,0 +1,15 @@
+#!/bin/sh
+# For remote-switch: a relay on pin 17 runs the pump as long as it is on.
+is_high() {
+    case "$(pinctrl get "$1")" in
+        *'| hi'*) return 0 ;;
+        *'| lo'*) return 1 ;;
+        *) exit 2 ;; # nobody knows: not on, and not off
+    esac
+}
+
+case "$1" in
+    on) pinctrl set 17 op dh ;;
+    off) pinctrl set 17 op dl ;;
+    state) is_high 17 ;;
+esac

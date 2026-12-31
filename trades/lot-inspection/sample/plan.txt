@@ -1,0 +1,6 @@
+inspection water meters set in 2026
+network regtest
+block 110
+lots up to 50, take 8, allow 0
+lots up to 150, take 20, allow 1
+lots up to 500, take 50, allow 2

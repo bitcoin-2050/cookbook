@@ -1,0 +1,134 @@
+{
+  "d4e09cf8cf0df8bceccc648125a4fe95380d9ec361fa2a565027868379cdb857": {
+    "vsize_adjusted": 303,
+    "vsize": 303,
+    "vsize_bip141": 303,
+    "weight": 1210,
+    "time": 1798299499,
+    "height": 122,
+    "descendantcount": 2,
+    "descendantsize": 413,
+    "ancestorcount": 1,
+    "ancestorsize": 303,
+    "wtxid": "b6b582f10c39dd54cfb491e6e471789675dbe4d45d3d64cf28a6c5699c4c5786",
+    "chunkweight": 1647,
+    "fees": {
+      "base": 0.00000304,
+      "modified": 0.00000304,
+      "ancestor": 0.00000304,
+      "descendant": 0.00100304,
+      "chunk": 0.00100304
+    },
+    "depends": [
+    ],
+    "spentby": [
+      "d5ece64aaed31dd9503b2e1bd4e02221685c906ce6074dc8f03b8a173cee2982"
+    ],
+    "unbroadcast": true
+  },
+  "d5ece64aaed31dd9503b2e1bd4e02221685c906ce6074dc8f03b8a173cee2982": {
+    "vsize_adjusted": 110,
+    "vsize": 110,
+    "vsize_bip141": 110,
+    "weight": 437,
+    "time": 1798299500,
+    "height": 122,
+    "descendantcount": 1,
+    "descendantsize": 110,
+    "ancestorcount": 2,
+    "ancestorsize": 413,
+    "wtxid": "742c79be8d85a6394dfa7b0263807ad96364e0688f519bdec7b4d4b7c5a19980",
+    "chunkweight": 1647,
+    "fees": {
+      "base": 0.00100000,
+      "modified": 0.00100000,
+      "ancestor": 0.00100304,
+      "descendant": 0.00100000,
+      "chunk": 0.00100304
+    },
+    "depends": [
+      "d4e09cf8cf0df8bceccc648125a4fe95380d9ec361fa2a565027868379cdb857"
+    ],
+    "spentby": [
+    ],
+    "unbroadcast": true
+  },
+  "60878f09b1eccd5351483cdfc9d6ea8db8812976d6c64348b8e2ead731962dae": {
+    "vsize_adjusted": 130,
+    "vsize": 130,
+    "vsize_bip141": 130,
+    "weight": 520,
+    "time": 1798299501,
+    "height": 122,
+    "descendantcount": 1,
+    "descendantsize": 130,
+    "ancestorcount": 1,
+    "ancestorsize": 130,
+    "wtxid": "4769a1cd97157efa6b546f57a2ef69aac915668f7a6009e6b9bd76f2bf03ca9f",
+    "chunkweight": 520,
+    "fees": {
+      "base": 0.00005240,
+      "modified": 0.00005240,
+      "ancestor": 0.00005240,
+      "descendant": 0.00005240,
+      "chunk": 0.00005240
+    },
+    "depends": [
+    ],
+    "spentby": [
+    ],
+    "unbroadcast": true
+  },
+  "80e08617c980029b023bab9d9dc5bf9253b2358a7787aea9d688bb732605f984": {
+    "vsize_adjusted": 130,
+    "vsize": 130,
+    "vsize_bip141": 130,
+    "weight": 520,
+    "time": 1798299501,
+    "height": 122,
+    "descendantcount": 1,
+    "descendantsize": 130,
+    "ancestorcount": 1,
+    "ancestorsize": 130,
+    "wtxid": "184882528b3b7d67c5db56545f2982f9ca57585848df6acb3cf1f693bafaf2af",
+    "chunkweight": 520,
+    "fees": {
+      "base": 0.00001572,
+      "modified": 0.00001572,
+      "ancestor": 0.00001572,
+      "descendant": 0.00001572,
+      "chunk": 0.00001572
+    },
+    "depends": [
+    ],
+    "spentby": [
+    ],
+    "unbroadcast": true
+  },
+  "3c594ee87f75af75284e5a64b6768cb148b15e5a20b6b2ac12970bed826f5fc7": {
+    "vsize_adjusted": 141,
+    "vsize": 141,
+    "vsize_bip141": 141,
+    "weight": 561,
+    "time": 1798299501,
+    "height": 122,
+    "descendantcount": 1,
+    "descendantsize": 141,
+    "ancestorcount": 1,
+    "ancestorsize": 141,
+    "wtxid": "2803fe2ab68a65ac8e101534fbb318a0df7a56be2de374408af85b762c0d7986",
+    "chunkweight": 561,
+    "fees": {
+      "base": 0.00000423,
+      "modified": 0.00000423,
+      "ancestor": 0.00000423,
+      "descendant": 0.00000423,
+      "chunk": 0.00000423
+    },
+    "depends": [
+    ],
+    "spentby": [
+    ],
+    "unbroadcast": true
+  }
+}

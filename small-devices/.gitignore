@@ -1,0 +1,4 @@
+# The keys of your devices, and the numbers of their messages.
+*.key
+*.key.*
+*.number

@@ -1,0 +1,37 @@
+[package]
+name = "nrf52840-devices"
+version = "1.0.0"
+authors = ["Mounir R'Quiba"]
+edition = "2024"
+rust-version = "1.89"
+license = "Apache-2.0"
+publish = false
+
+# Another processor than the one of your computer: it is not in the workspace of the book.
+[workspace]
+
+[dependencies]
+bitcoin2050-shrincs = { version = "1.0.0", default-features = false }
+bitcoin2050-zstd = { version = "1.0.0", default-features = false, features = ["compress", "decompress"] }
+chacha20poly1305 = { version = "0.11", default-features = false, features = ["alloc", "zeroize"] }
+cortex-m = { version = "0.7", features = ["critical-section-single-core"] }
+cortex-m-rt = "0.7"
+curve25519-dalek = { version = "5.1", default-features = false, features = ["zeroize"] }
+embassy-nrf = { version = "0.11", features = ["nrf52840", "time-driver-rtc1", "unstable-pac"] }
+embassy-time = "0.5"
+embedded-alloc = "0.7"
+embedded-hal = "1.0"
+embedded-storage = "0.3"
+hkdf = "0.13"
+sha2 = { version = "0.11", default-features = false }
+static_cell = "2.1"
+zeroize = { version = "1.8", default-features = false, features = ["alloc"] }
+
+# Each program takes what it needs of the files of the book.
+[lints.rust]
+dead_code = "allow"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1

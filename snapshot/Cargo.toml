@@ -1,0 +1,58 @@
+[package]
+name = "cookbook-snapshot"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+bitcoin2050-primitives.workspace = true
+bitcoin2050-private-line.workspace = true
+bitcoin2050-snapshot.workspace = true
+bitcoin2050-utxo-store.workspace = true
+getrandom.workspace = true
+serde_json.workspace = true
+unicode-normalization = "0.1"
+
+[[bin]]
+name = "check-snapshot"
+path = "check-snapshot/main.rs"
+
+[[bin]]
+name = "richest-scripts"
+path = "richest-scripts/main.rs"
+
+[[bin]]
+name = "balances"
+path = "balances/main.rs"
+
+[[bin]]
+name = "coins-to-csv"
+path = "coins-to-csv/main.rs"
+
+[[bin]]
+name = "what-moved"
+path = "what-moved/main.rs"
+
+[[bin]]
+name = "coins-by-age"
+path = "coins-by-age/main.rs"
+
+[[bin]]
+name = "receive-snapshot"
+path = "receive-snapshot/main.rs"
+
+[[bin]]
+name = "sealed-table"
+path = "sealed-table/main.rs"
+
+[[bin]]
+name = "load-snapshot"
+path = "load-snapshot/main.rs"
+
+[lints]
+workspace = true

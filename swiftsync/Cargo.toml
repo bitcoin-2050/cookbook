@@ -1,0 +1,46 @@
+[package]
+name = "cookbook-swiftsync"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+bitcoin2050-block-files = { workspace = true, features = ["spent-coins"] }
+bitcoin2050-consensus.workspace = true
+bitcoin2050-primitives.workspace = true
+bitcoin2050-private-line.workspace = true
+bitcoin2050-swiftsync.workspace = true
+bitcoin2050-utxo-store.workspace = true
+getrandom.workspace = true
+
+[[bin]]
+name = "make-hints"
+path = "make-hints/main.rs"
+
+[[bin]]
+name = "check-in-any-order"
+path = "check-in-any-order/main.rs"
+
+[[bin]]
+name = "compare-tables"
+path = "compare-tables/main.rs"
+
+[[bin]]
+name = "check-stock"
+path = "check-stock/main.rs"
+
+[[bin]]
+name = "who-came"
+path = "who-came/main.rs"
+
+[[bin]]
+name = "check-with-lent-coins"
+path = "check-with-lent-coins/main.rs"
+
+[lints]
+workspace = true

@@ -1,0 +1,57 @@
+[package]
+name = "cookbook-ipc"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+bitcoin2050-ipc.workspace = true
+bitcoin2050-primitives.workspace = true
+bitcoin2050-consensus.workspace = true
+# How many files the system gives to a program, and which of them its commands have too.
+rustix = { version = "1", features = ["process"] }
+# The node writes `0.00000100`: the raw text keeps it so.
+serde_json = { workspace = true, features = ["raw_value"] }
+
+[dev-dependencies]
+bitcoin2050-validation.workspace = true
+
+[[bin]]
+name = "solo-miner"
+path = "solo-miner/main.rs"
+
+[[bin]]
+name = "follow-work"
+path = "follow-work/main.rs"
+
+[[bin]]
+name = "settings-daemon"
+path = "settings-daemon/main.rs"
+
+[[bin]]
+name = "few-at-a-time"
+path = "few-at-a-time/main.rs"
+
+[[bin]]
+name = "ask-table"
+path = "ask-table/main.rs"
+
+[[bin]]
+name = "run-on-block"
+path = "run-on-block/main.rs"
+
+[[bin]]
+name = "node-command"
+path = "node-command/main.rs"
+
+[[bin]]
+name = "node-health"
+path = "node-health/main.rs"
+
+[lints]
+workspace = true

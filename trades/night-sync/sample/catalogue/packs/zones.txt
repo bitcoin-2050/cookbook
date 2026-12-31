@@ -1,0 +1,2 @@
+zone 1: stops 1-40
+zone 2: stops 41-90

@@ -1,0 +1,36 @@
+# Three boards that hear one another by their own radio, ten metres apart, and one packet out of twenty is lost on the way. `$first`, `$second` and
+# `$third` are their programs, `$firstPort`, `$secondPort` and `$thirdPort` the network ports of their cables.
+include $ORIGIN/flash.cs
+include $ORIGIN/serial_port.cs
+include $ORIGIN/two_wires.cs
+using sysbus
+emulation SetSeed 1
+emulation CreateBLEMedium "air"
+air SetRangeLossWirelessFunction 10 1 0.95
+
+mach create "first"
+machine LoadPlatformDescription $ORIGIN/nrf52840.repl
+sysbus LoadELF $first
+emulation CreateServerSocketTerminal $firstPort "firstCable" false
+connector Connect sysbus.uart0 firstCable
+connector Connect sysbus.radio air
+air SetPosition sysbus.radio 0 0 0
+mach clear
+
+mach create "second"
+machine LoadPlatformDescription $ORIGIN/nrf52840.repl
+sysbus LoadELF $second
+emulation CreateServerSocketTerminal $secondPort "secondCable" false
+connector Connect sysbus.uart0 secondCable
+connector Connect sysbus.radio air
+air SetPosition sysbus.radio 9.99 0 0
+mach clear
+
+mach create "third"
+machine LoadPlatformDescription $ORIGIN/nrf52840.repl
+sysbus LoadELF $third
+emulation CreateServerSocketTerminal $thirdPort "thirdCable" false
+connector Connect sysbus.uart0 thirdCable
+connector Connect sysbus.radio air
+air SetPosition sysbus.radio 5 8.65 0
+mach clear

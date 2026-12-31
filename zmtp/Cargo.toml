@@ -1,0 +1,68 @@
+[package]
+name = "cookbook-zmtp"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+bitcoin2050-timed-stream.workspace = true
+bitcoin2050-zmtp.workspace = true
+# What seals the messages between two machines: the files of `shared`.
+chacha20poly1305 = { version = "0.11", default-features = false, features = ["alloc", "zeroize"] }
+curve25519-dalek = { version = "5.1", default-features = false, features = ["zeroize"] }
+getrandom.workspace = true
+hkdf = "0.13"
+sha2 = { version = "0.11", default-features = false }
+zeroize = { version = "1.8", default-features = false, features = ["alloc"] }
+
+# Which file it is on the disk, that Rust alone does not say on Windows.
+[target.'cfg(windows)'.dependencies]
+winapi-util.workspace = true
+
+[[bin]]
+name = "watch-node"
+path = "watch-node/main.rs"
+
+[[bin]]
+name = "publish"
+path = "publish/main.rs"
+
+[[bin]]
+name = "sensor-hub"
+path = "sensor-hub/main.rs"
+
+[[bin]]
+name = "price-table"
+path = "price-table/main.rs"
+
+[[bin]]
+name = "stock-service"
+path = "stock-service/main.rs"
+
+[[bin]]
+name = "collect-logs"
+path = "collect-logs/main.rs"
+
+[[bin]]
+name = "share-work"
+path = "share-work/main.rs"
+
+[[bin]]
+name = "game-server"
+path = "game-server/main.rs"
+
+[[bin]]
+name = "live-page"
+path = "live-page/main.rs"
+
+[[bin]]
+name = "carry-news"
+path = "carry-news/main.rs"
+
+[lints]
+workspace = true

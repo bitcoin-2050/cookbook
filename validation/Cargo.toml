@@ -1,0 +1,44 @@
+[package]
+name = "cookbook-validation"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+bitcoin2050-validation.workspace = true
+bitcoin2050-consensus.workspace = true
+bitcoin2050-block-files = { workspace = true, features = ["spent-coins"] }
+bitcoin2050-primitives.workspace = true
+bitcoin2050-utxo-store.workspace = true
+
+[[bin]]
+name = "validate-node-files"
+path = "validate-node-files/main.rs"
+
+[[bin]]
+name = "validate-blocks"
+path = "validate-blocks/main.rs"
+
+[[bin]]
+name = "validate-each-night"
+path = "validate-each-night/main.rs"
+
+[[bin]]
+name = "check-candidate"
+path = "check-candidate/main.rs"
+
+[[bin]]
+name = "second-opinion"
+path = "second-opinion/main.rs"
+
+[[bin]]
+name = "compare-backup"
+path = "compare-backup/main.rs"
+
+[lints]
+workspace = true

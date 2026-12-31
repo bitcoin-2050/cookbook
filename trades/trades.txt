@@ -1,0 +1,201 @@
+# The trades, and the examples behind the door of each. The pages of this folder, the table of the first README and the commands
+# `cookbook trades` and `cookbook trade <name>` all come from here.
+#
+#   [name] The title of the door
+#   who    who comes in, for the first README
+#   says   one sentence, at the top of the page of this trade
+#   words  other words that somebody of this trade types
+#   example | what you have, in the words of the trade | what you see when you play it
+#   also   more examples, that the page names under its table
+#
+# [any] is no door: the first README names its examples on one line, under the doors.
+# What you see is said once, at the first door of an example: another door leaves it out, or says it in its own words.
+# The last part, [none], has the examples that are behind no door, and the reason why.
+
+[health] Health and research
+who    a hospital, a practice, a laboratory, a university
+says   What a patient tells you stays closed for a whole life, and a result can still be shown to be true years later.
+words  observatory, telescope, astronomy, hospital, clinic, doctor, nurse, medicine, medical, patient, pharmacy, prescription, dentist, genome, biology, clinical trial, science, scan, randomisation, randomization, placebo
+send-run | the reads of a sequencer, for the hospital that waits | only what is missing comes again, and a block of another patient is refused
+ward-orders | morphine, two doctors, and a pharmacy without a network | it is given once; 140 tablets for 14, one doctor alone, a second time: refused
+heart-patch | a sensor on the heart of a patient, and their phone | an hour of heart, ten seconds missing and named, and a stranger who opens 0 of 395 packets
+glucose-meter | a small reader in the pocket of somebody with diabetes | a year in a memory of 32 KB: the screen shows two weeks, the doctor reads five months
+send-file | the scans of a patient, for another hospital | the file arrives whole and encrypted, and a stranger who calls gets nothing in
+backup-folder | the records of a practice, on a rented disk | the key of home alone opens the backup, and one changed byte is refused
+signed-journal | the list of who opened which record | three lines, the first two signed; then somebody changes one, and it is named
+trial-draw | two treatments to compare, and patients to share between them | each patient has an arm that nobody chose, and a line changed is named at the end
+release-gate | an order that two people out of three must sign | with one signature the answer is NO, with two it is yes
+sealed-table | the results of a trial, or the variants of a genome | the table opens with its seal, and two months apart you read which rows changed
+night-alerts | a telescope, and three sites to tell within the minute | the alert is heard, its frame is proved in the morning, and a changed frame is refused
+folder-fingerprints | a delivery of the sequencer, to check | a file that changed is named, and so is one that was added
+also   many-files-in-one, hour-of-a-log, safe-backup, file-in-a-batch, compare-tables, compress-files
+
+[transport] Planes, trains, ships and cars
+who    an airline, a railway, a port, a bus company, a carmaker
+says   A vehicle is far away, its line is cut, and what it recorded has to be whole when it comes back.
+words  depot, validator, ticketing, transport, aviation, aircraft, airplane, airline, plane, airport, flight, railway, train, bus, tram, metro, ship, boat, vessel, port, truck, car, vehicle, automotive, fleet, logistics, driver, crew, maintenance
+flight-vault | the recordings of forty aircraft, and an inquiry | ten minutes of a flight leave with their proof; a number changed is named
+ship-to-port | a ship, days without a network, and a port | two computers burn, the line is cut, and every watch comes; a changed night is refused
+train-recorder | a train that passed a signal at danger, and three inquiries | the four events around 14:32, then a day changed or taken away is named
+cold-chain | a truck, four probes, and a client at the dock | which probe was too warm and for how long, and a journey signed again is refused
+calibration-gate | the calibration of a brake, and one stolen laptop | two engineers of three release it; an old one, or one engineer alone, is refused
+flight-recorder | a machine that must say what happened before it broke | the power is cut in the middle of a write, and the log is read up to its last lines
+ship-report | a ship, and a satellite that bills each message | a week at sea in 21 messages in place of 60, none missing
+night-sync | four hundred buses to bring home each night, over a poor Wi-Fi | each validation is kept once, the bus leaves with its list, and a stranger gets nothing
+ticket-doors | tickets, and several gates | a ticket is welcome once, and its copy is stopped at the other gate
+device-update | a machine on board, to update in the night | version 2 is installed, and version 1, sent again, is refused
+weather-stations | sensors on a truck, with a network one hour a day | the station measures while the office is closed, and all of it arrives once it opens
+spread-file | the papers of a ship, that must survive a fire | one place out of three is lost, then two out of five, and the file comes back
+also   sell-seats, order-tasks, firmware-update, safe-key, remote-switch, smart-meter, offline-pack, signed-journal, drone-telemetry
+
+[energy] Energy, water and factories
+who    a power network, a water company, a plant, a workshop
+says   A meter, a pump or a controller obeys you alone, and its measures can be trusted.
+words  electricity, power, grid, gas, oil, utility, water, pump, valve, dam, meter, industry, factory, plant, machine, controller, PLC, automation, scada, control room, sensor, calibration, workshop, solar, quality, inspection, acceptance, sampling, test bench, traceability, assembly line
+meter-readings | forty posts, ten thousand meters, an index every quarter of an hour | each index is kept once, the day is closed, and 900 Wh taken off are named
+bill-to-check | a bill of electricity that a customer does not believe | the customer checks it alone; 200 kWh too many, or a dearer price, are refused
+calibration-gate | the settings of a controller, that two engineers must release
+watch-a-fleet | controllers in plants that you do not see | one line for each: sound, not sound and why, old, or silent
+smart-meter | meters to read, over a line that is cut | a month of a house in 2.3 KB, and a neighbour refused each time
+sealed-readings | readings that the law keeps for twenty years | two days are sealed and signed; then one digit is changed, and its day is named
+lot-inspection | meters that a contractor has set, and an inspector | 36 meters are drawn out of 208, and a bad one left out of the results is named
+test-bench | parts at the end of a line, and a customer who doubts | the register says that a valve was good at its third try, and with which limits
+firmware-update | three thousand sensors to update by radio | the power goes twice in the middle, and the device starts on the new version
+remote-switch | a pump or a valve to command from afar | an order is obeyed once; recorded and given again, it is refused
+user-rules | the limits that a control room watches | a rule of one line picks 3 lines out of 20,000, and a wrong one is refused before it runs
+sensor-hub | the measures of many machines, and screens that show them | the screen follows the door, and nobody can say "closed" in its place
+also   device-update, sensor-readings, signed-journal, weather-stations, flight-recorder, device-keys, spread-file, release-gate, safe-key, signed-readings
+
+[defence] Space, defence and rescue
+who    a satellite, an army, a police force, a rescue team
+says   Somebody listens, sends your words again, or holds a device of yours: here is what they get.
+words  satellite, spacecraft, antenna, telecommand, ground station, telemetry, army, military, navy, police, security forces, fire brigade, firefighter, mountain, drone, radio, mesh, spy, classified, mission, cubesat, downlink, orbit
+satellite-orders | a satellite, and somebody who has an antenna too | an order is obeyed once; sent again, changed, late or signed by one alone: refused
+custody-log | seized equipment that goes from one team to another | who had it, that its content is the same, and each act that was changed is named
+sealed-posts | a dossier that six towns keep, and that none may read | two posts burn and it comes back; a post that lies or gives an old piece is named
+rescue-messages | a team in the mountains, and a radio mesh | a long report in one message in place of three, and a false "everyone home" never shown
+satellite-pass | a small satellite, and nine minutes above its station | the alarms come first, what was lost comes again, and whoever listens reads nothing
+drone-telemetry | a drone, and somebody who wants to take it | eight drones where three filled the radio, and a stranger whose orders are refused
+private-line | two programs of yours, on two sites | somebody listens, changes a bit, says it all again, stands in the middle: nothing passes
+device-keys | a device that was stolen, among twelve | the thief is refused, and the new device that has the same name is heard
+attack-a-call | a call of your own, to attack | the attacker has every byte, reads none, and gives the call again for nothing
+two-of-three | a key too important for one person | any two of the three sign, and one alone does nothing, even with a share twice
+spread-file | a file that must survive the loss of a site
+also   make-key-together, firmware-update, flight-recorder, ship-report, carry-news, sign-files, release-gate, private-chat
+
+[law] Law, notaries and elections
+who    a court, a notary, an expert, a town hall, an assembly that votes
+says   Years later, anybody can check that a paper has not changed, and who signed it.
+words  justice, court, judge, lawyer, legal, trial, evidence, proof, forensic, custody, police report, deed, contract, contracts, archive, archives, town hall, vote, voting, ballot, assembly, association, insurance, building site, expert
+custody-log | an exhibit, four people and two years
+deeds-register | the deeds that an office receives, for a hundred years | a will is proved without the office; one word changed, or an act added, is refused
+election-results | the counts of every polling station | anybody counts again, and a station that speaks for another is refused
+sealed-files | the photos of a building site, or of a scene | a photo that was replaced is named, with the hour when the true one was added
+signed-folder | the papers of a house, on a USB key | one signature for the folder; a plan is changed, a deed removed, and both are named
+file-in-a-batch | one paper to prove, among others that you keep to yourself | one file is shown to be in the batch, and the others stay with you
+signed-journal | the register of what enters and leaves a room
+safe-backup | the files of a trial, to keep for thirty years | the copy says who signed it and when, and an older one in its place is seen
+release-gate | the evidence of a case, that two people out of three let out
+sign-together | one contract, and two people in two towns | Ana and Ben sign as one, and Ben is told when his copy has another price
+public-draw | a draw, and people who doubt it | a draw is announced, and whoever draws it at home finds the same three names
+sign-messages | a letter that must be known as yours | a letter is signed and checked; with one digit changed, it is refused
+also   sealed-table, two-of-three, make-key-together, folder-fingerprints, sell-a-file, find-duplicates
+
+[shops] Banks and shops
+who    a bank, an insurer, a till, a warehouse, an online shop
+says   A payment counts once, a stock falls right, and a line that is cut changes nothing.
+words  bank, banking, finance, insurance, payment, trading, market, accountant, accounting, invoice, IBAN, retail, store, supermarket, till, cash register, cashier, closing, end of day, receipt, refund, return, void, shrinkage, warehouse, stock, inventory, customer, loyalty, e-commerce, commerce, bookshop, statement, bookkeeping, tax
+till-closing | tills, gift cards and points, and a day to close | a ticket sent again counts once, and a total that the manager lowers is named
+branch-ledger | three branches, one balance, and a line that is cut | 250 euros leave once, though asked twice, and the sum of all accounts never moves
+gift-cards | gift cards, and two tills | a card of 50.00 pays 30.00, and is refused the second time
+stock-service | one stock, sold by a shop and by a web site | the same order, asked twice, leaves once, and 20 lamps are refused when 8 are left
+signed-webhooks | messages of a payment service | order 41 is taken once; sent again, changed or kept from yesterday, it is refused
+seen-before | a payment that is announced twice | the event of Monday, sent again on Tuesday, goes through once
+live-prices | the prices of a market, for those who pay | ten thousand trades arrive, and somebody who listens reads nothing
+price-table | a list of prices that every shop must have | the shop follows the office, and a price changed on the way never arrives
+loyalty-points | points that end after a year | two days are closed, and the second one is taken back
+compare-tables | two copies of a table of orders, to reconcile | the row that differs and the one that is missing, without sorting
+account-statements | ten years of statements, that the law keeps | a year in 2 KB in place of 27, one month at once, and a changed amount refused
+sign-messages | a new bank account, to tell your customers
+also   signed-journal, check-stock, load-parts, shared-ids, private-line, export-table, sell-seats, invitations, job-queue, small-messages, sell-a-file, change-dictionary
+
+[farms] Farms, food and nature
+who    a farm, a cold store, a kitchen, a park, a river
+says   The station stands in a field on two batteries, and not one measure is lost.
+words  agriculture, farm, farmer, field, orchard, greenhouse, crop, soil, frost, irrigation, cattle, animal, wildlife, park, ranger, forest, river, flood, weather, climate, environment, food, kitchen, restaurant, cold, fridge, freezer, temperature, cold chain
+cold-chain | a truck of frozen fish, and a pallet that is refused
+field-station | a station in an orchard, and one message an hour | 1,440 readings in 28 radio messages, none missing, and a stranger refused each time
+gps-collar | a wild animal to follow for months | two short meetings bring back three weeks of positions, and the poacher gets silence
+sensor-hub | a greenhouse, and a gardener with a phone
+sensor-readings | cold rooms, and an inspector who asks for three years | a week of five thermometers in 28 KB, in place of 1.2 MB
+weather-stations | a weather station where the network comes and goes
+remote-switch | a pump at the end of a field
+signed-readings | the height of a river, that everybody must be able to check | 20,000 readings, all good; then one is changed, three are taken out, and each is named
+also   smart-meter, sealed-files, glucose-meter, firmware-update
+
+[servers] Servers, telecoms and security
+who    a host, an operator, a team that keeps a site or a network running
+says   The disk fills, the line is watched and strangers send files: a small program for each.
+words  server, hosting, sysadmin, administrator, operator, telecom, telephone, network, web, website, site, cloud, ops, devops, security, hacker, attack, intrusion, login, password, log, logs, backup, API
+site-alarms | three hundred antennas, and a storm | the alarms in their true order, though the clocks are wrong; a held order is refused
+watch-a-fleet | two hundred machines, and one that was changed this night
+collect-logs | logs on ten machines, and nowhere to read them all | the line is cut again and again, and the collector has each line once, in order
+hour-of-a-log | an hour to find in the log of a year | three lines out of 20,000, without opening the rest
+pack-old-logs | old logs that fill the disk | 928 KB of log become 167, and the log goes once its copy is read back
+send-file | call records, for a partner every day
+login-codes | a login with a password alone | a code opens once, and somebody who guesses is stopped after five
+api-tokens | an API, or a link that must end in an hour | a token is checked without a database, and all those of a user are taken back
+form-guard | a form that robots fill | the sender works for a moment, then the message is taken
+receive-uploads | compressed files that strangers send | a report is taken, and 9 KB that would open to 300 MB are stopped
+sign-files | files that others download | a good signature, then a file that was changed, and it is refused
+serve-pages | a web server to write, for pages or for an API | the same page in 928 KB, then in 146 for a browser that opens zstd
+also   pack-site, zstd-proxy, search-logs, compressed-log, keep-logs, shared-log, send-update, carry-news, message-server, few-at-a-time, license-keys, attack-a-call, backup-folder
+
+[media] Media and games
+who    a studio, a television, a photographer, a publisher, a team that makes a game
+says   Large files travel whole, and those who paid see them.
+words  video, film, movie, cinema, television, broadcast, streaming, rushes, dailies, footage, render, transcode, subtitles, photo, photographer, picture, music, sound, press, newspaper, journalist, museum, library, game, player, e-learning
+trade-items | a sword for gold, and a server that falls in the middle | never two swords; and the exchanges of a cheat are taken back, the last one first
+rushes-shuttle | a day of rushes, for another studio | both studios read the same line, and a clip damaged on the way is named
+serve-videos | films to show to those that you choose | without its seal, or with another hour, a link opens nothing
+sell-a-file | a photograph, and a newspaper that you do not know | cashing the payment is what opens the file, and a stranger who promises gets nothing
+share-work | forty films to convert, and several computers | five photos are shared out, and somebody on the line takes none
+find-duplicates | photos that are there two or three times | two names, one picture, and the room to get back
+rescue-parts | old films that volunteers keep together | the part that one person keeps is named, and two people are asked to copy it
+offline-pack | a guide of 225 MB, and a phone with 80 free | the best choice for the room that there is, with what each part needs
+game-server | a game where all see all move | Ada makes four steps and not one more, though her messages were sent again
+send-update | a game to update, on 20,000 computers | 6 KB for a program of 800, and a false update or an old one is refused
+who-came | players who come back, or not | how many of those of the first day were back on the third
+many-files-in-one | a map, or the pictures of a game, by thousands | fifteen files in one, and one of them taken out alone
+also   few-at-a-time, live-page, license-keys, ticket-doors, spread-file, safe-backup
+
+[bitcoin] Bitcoin
+who    a shop that takes it, a wallet, an explorer, a miner, whoever runs a node
+says   A small chain is here to try with: nothing is spent, and most of these need no node.
+words  bitcoin, wallet, blockchain, block, transaction, address, satoshi, miner, mining, pool, exchange, explorer
+payment-form | a field where customers type a Bitcoin address | a wrong letter is seen, and so is an address for tests
+shop-watch | orders to be paid in bitcoins | order 17 is paid, and order 18 lacks the fee that somebody forgot
+was-i-paid | a customer who says that they paid | a proof of a few hundred bytes, and a payment shown twice counts once
+read-transaction | a transaction that you cannot read | what it spends, whom it pays, and how much
+check-withdrawal | a withdrawal that is about to leave | it can leave; then an address that nobody asked for stops it
+who-can-spend | a vault with several keys and a delay | who opens the vault, and from what day
+balances | addresses, and no idea of what they hold | what an address owns, and nobody is told that you asked
+list-chain | something to count in the whole chain | every block with its height, its size and its transactions
+validate-node-files | a node, and a doubt about its disk | every block is checked again, from the first one
+private-chain | a wallet or a shop to test | a chain in memory, and 101 blocks as soon as you ask
+mine-by-hand | mining to understand, or to teach | a block is found and taken, and one bitcoin too many is refused
+pool-payouts | a pool, and a hundred miners to pay | the reward of one block, shared by what each one did
+
+[any] For any software
+who    whoever writes a program, whatever the trade
+says   A part that many programs need, and that nobody likes to write twice.
+words  software, developer, programmer, library, application
+keep-in-memory | a cache that no longer fits in memory | twenty thousand pages, 128 MB of them, are held in 22
+search-files | texts to search, without a search engine | two words, and the one file that has both
+tar-archive | an archive to make or to open inside your program | a folder is packed, listed, and a part of it taken out
+publish | something to tell to every program of a machine | one program says it, and those that listen hear it
+fail-fast | a build that takes half an hour to fail | the same steps in another order: a failure shows after 9 minutes, and not 26
+
+[none] Behind no door
+A question about Bitcoin that the page of its door leads to, by what you have: one-file, block-archive, send-blocks, blocks-in-memory, save-block, find-transaction, search-chain, fees-by-day, follow-node, rescue-blocks, chain-simulator, mine-next-block, payments-file, check-headers, follow-branches, dated-payment, next-halving, miners-leave, run-on-block, node-command, node-health, follow-work, solo-miner, fill-block, free-a-transaction, replace-a-transaction, readable-copy, serve-chain, fetch-block, get-headers, watch-blocks, find-nodes, record-messages, blocks-to-keep, who-has, payments-to, fee-of, verify-transaction, sign-elsewhere, check-snapshot, receive-snapshot, load-snapshot, richest-scripts, coins-by-age, what-moved, coins-to-csv, make-hints, check-in-any-order, check-with-lent-coins, archive-new-blocks, follow-chain, is-it-spent, validate-each-night, compare-backup, second-opinion, check-candidate, validate-blocks, watch-node
+A part for whoever writes a program, whatever the trade: choose-level, keep-uploads, join-folders, ask-table, share-records, settings-daemon, sign-with-state, compare-plans, my-part, plugin-needs

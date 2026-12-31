@@ -1,0 +1,8 @@
+file,worth,bytes,needs
+alarms.txt,1000,75,
+power.csv,300,7116,
+coast.index,1,53,
+coast-1.pgm,50,3598,coast.index
+coast-2.pgm,80,3613,coast.index
+coast-3.pgm,80,3613,coast.index
+coast-4.pgm,50,3613,coast.index

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Live</title>
+<style>
+  body { font: 16px/1.6 system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; }
+  #state { color: gray; }
+</style>
+<p id="state">calling…
+<ol id="news" reversed></ol>
+<script>
+  const state = document.getElementById("state");
+  const list = document.getElementById("news");
+  let last = ""; // the message that came last: it says which one we want next
+
+  function call() {
+    const news = new EventSource(last ? `news?after=${last}` : "news");
+    news.onopen = () => { state.textContent = "live"; };
+    news.onerror = () => {
+      state.textContent = "calling again…";
+      // When the line is cut, the browser calls again by itself. When the server in front says that the program is not there, it gives up.
+      if (news.readyState === EventSource.CLOSED) { setTimeout(call, 5000); }
+    };
+    news.onmessage = (message) => {
+      last = message.lastEventId;
+      const line = document.createElement("li");
+      line.textContent = message.data; // as text: a message cannot bring a script with it
+      line.value = Number(last.split("-")[1]) + 1; // before the number is the start of the program
+      list.prepend(line);
+      while (list.children.length > 100) { list.lastChild.remove(); }
+    };
+  }
+  call();
+</script>

@@ -1,0 +1,3 @@
+single 190
+day 480
+month 6500

@@ -1,0 +1,36 @@
+#!/bin/sh
+# For remote-switch: a garage door with one button, that opens it and closes it in turn. The relay on pin 17 pushes the button. A contact between
+# pin 27 and the ground is made when the door is closed.
+travel=25 # what your door takes at most from one end to the other, in seconds. The switch stops this script after 30.
+is_high() {
+    case "$(pinctrl get "$1")" in
+        *'| hi'*) return 0 ;;
+        *'| lo'*) return 1 ;;
+        *) exit 2 ;; # nobody knows: not open, and not closed
+    esac
+}
+is_there() {
+    if [ "$1" = off ]; then ! is_high 27; else is_high 27; fi
+}
+push_the_button() {
+    pinctrl set 17 op dh
+    sleep 0.5
+    pinctrl set 17 op dl
+}
+
+pinctrl set 27 ip pu
+case "$1" in
+    on | off)
+        is_there "$1" && exit
+        push_the_button
+        # A push would stop a door that moves. The next order waits for the end of this one, and this one ends with the door: the contact says when it is
+        # closed, and nothing says when it is wide open, so `on` takes the whole time.
+        waited=0
+        until { [ "$1" = off ] && is_there off; } || [ "$waited" -ge "$travel" ]; do
+            sleep 1
+            waited=$((waited + 1))
+        done
+        is_there "$1" # it may have met something on its way: nobody is then told that it is there
+        ;;
+    state) is_high 27 ;;
+esac

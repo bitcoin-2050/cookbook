@@ -1,0 +1,15 @@
+[Unit]
+Description=Takes the reports of my customers
+After=network.target
+
+[Service]
+ExecStart=/usr/local/bin/receive-uploads /var/lib/uploads 127.0.0.1:8080
+Restart=always
+DynamicUser=yes
+StateDirectory=uploads
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

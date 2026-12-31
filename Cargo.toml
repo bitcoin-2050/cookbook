@@ -1,0 +1,77 @@
+[workspace]
+resolver = "3"
+members = [
+    "block-codec", "block-files", "block-template", "compact-encoding", "consensus", "ipc",
+    "mempool-cluster", "obfuscation", "p2p", "p521-schnorr", "partial-archives", "primitives",
+    "private-line", "script", "shrincs", "small-devices", "snapshot", "swiftsync", "together", "trades",
+    "utxo-store", "validation", "zmtp", "zstd",
+    # The command `cookbook`, that makes a project of a recipe.
+    "command",
+]
+
+[workspace.package]
+version = "1.0.0"
+authors = ["Mounir R'Quiba"]
+edition = "2024"
+rust-version = "1.89"
+license = "Apache-2.0"
+homepage = "https://bitcoin2050.org"
+repository = "https://github.com/bitcoin-2050/cookbook"
+publish = false
+
+[workspace.dependencies]
+bitcoin2050-block-codec = "1.0.0"
+bitcoin2050-block-files = "1.0.0"
+bitcoin2050-block-template = "1.0.0"
+bitcoin2050-compact-encoding = "1.0.0"
+bitcoin2050-consensus = "1.0.0"
+bitcoin2050-ipc = "1.0.0"
+bitcoin2050-mempool-cluster = "1.0.0"
+bitcoin2050-obfuscation = "1.0.0"
+bitcoin2050-p2p = "1.0.0"
+bitcoin2050-p521-schnorr = "1.0.0"
+bitcoin2050-partial-archives = "1.0.0"
+bitcoin2050-primitives = "1.0.0"
+# With its fastest signatures: a program signs once or twice a day.
+bitcoin2050-private-line = { version = "1.0.0", features = ["fast-signatures"] }
+bitcoin2050-script = "1.0.0"
+# With the SHA-256 instructions of a processor that has them, and seven times faster there. Without the features, it has no `unsafe`.
+bitcoin2050-shrincs = { version = "1.0.0", features = ["arm-sha2", "x86-avx2"] }
+bitcoin2050-snapshot = "1.0.0"
+bitcoin2050-swiftsync = "1.0.0"
+bitcoin2050-timed-stream = "1.0.0"
+bitcoin2050-utxo-store = "1.0.0"
+bitcoin2050-validation = "1.0.0"
+bitcoin2050-zmtp = "1.0.0"
+bitcoin2050-zstd = "1.0.0"
+chacha20poly1305 = { version = "0.11", default-features = false, features = ["alloc", "zeroize"] }
+curve25519-dalek = { version = "5.1", default-features = false, features = ["zeroize"] }
+getrandom = "0.4"
+serde_json = "1"
+# Which file it is on the disk, that Rust alone does not say on Windows. Empty elsewhere.
+winapi-util = "0.1"
+sha2 = "0.11"
+unicode-normalization = "0.1"
+zeroize = { version = "1.9", default-features = false, features = ["alloc"] }
+
+# `cargo test` without `--release`: a call signs, and a signature takes seconds without this.
+[profile.dev.package."*"]
+opt-level = 3
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+# The oldest Rust that builds this book does not have the last lints below.
+unknown_lints = "allow"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# A recipe takes the line that everybody reads at once.
+format_collect = "allow"
+doc_markdown = "allow"
+similar_names = "allow"
+case_sensitive_file_extension_comparisons = "allow"
+cast_precision_loss = "allow"
+cast_possible_truncation = "allow"
+assert_is_empty = "allow"
+decimal_bitwise_operands = "allow"
+manual_assert_eq = "allow"

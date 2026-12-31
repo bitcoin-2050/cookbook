@@ -1,0 +1,43 @@
+[package]
+name = "cookbook-script"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+bitcoin2050-script.workspace = true
+bitcoin2050-shrincs.workspace = true
+bitcoin2050-primitives.workspace = true
+getrandom.workspace = true
+
+[[bin]]
+name = "verify-transaction"
+path = "verify-transaction/main.rs"
+
+[[bin]]
+name = "who-can-spend"
+path = "who-can-spend/main.rs"
+
+[[bin]]
+name = "user-rules"
+path = "user-rules/main.rs"
+
+[[bin]]
+name = "check-withdrawal"
+path = "check-withdrawal/main.rs"
+
+[[bin]]
+name = "sign-elsewhere"
+path = "sign-elsewhere/main.rs"
+
+[[bin]]
+name = "release-gate"
+path = "release-gate/main.rs"
+
+[lints]
+workspace = true

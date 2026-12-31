@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<meta charset="utf-8"><title>Write to us</title>
+<form><textarea name="message" rows="6" cols="60" maxlength="10000" required></textarea><br><button>Send</button> <output></output></form>
+<script>
+const form = document.querySelector("form"), said = document.querySelector("output"), button = document.querySelector("button");
+const sha256 = async bytes => new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+const hexOf = bytes => Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+
+// Tries numbers until the hash of all that is sent is low enough.
+const withItsWork = async (question, target, message) => {
+  for (let number = 0; ; number++) {
+    const stamped = `${question} ${number} ${message}`;
+    const hash = await sha256(await sha256(new TextEncoder().encode(stamped)));
+    if (hexOf(hash.reverse()) <= target) return stamped;
+  }
+};
+
+// What the form says itself. A page of errors, from a web server that finds no form behind it, is not for the customer.
+const ask = async (address, request) => {
+  const answer = await fetch(address, request);
+  if (!answer.headers.has("X-Form-Guard")) throw new Error("the form does not answer");
+  return answer;
+};
+
+const send = async message => {
+  // When many people write at once, the price may go up on the way: the server then says 409, and asks for more.
+  for (let tries = 0; tries < 5; tries++) {
+    const [question, target] = (await (await ask("question")).text()).split(" ");
+    const answer = await ask("send", { method: "POST", body: await withItsWork(question, target, message) });
+    if (answer.ok) form.message.value = ""; // sent once: a second click sends nothing more
+    if (answer.status !== 409) return answer.text();
+  }
+  return "too many messages are coming: try again in a minute";
+};
+
+form.onsubmit = async event => {
+  event.preventDefault();
+  if (!form.message.value.trim()) return void (said.value = "write something first");
+  // What is written from now on would not leave, and would go with the rest.
+  button.disabled = form.message.readOnly = true;
+  said.value = "one moment…";
+  try { said.value = await send(form.message.value); }
+  catch { said.value = "the server does not answer: your message is still here, try again"; }
+  button.disabled = form.message.readOnly = false;
+};
+</script>

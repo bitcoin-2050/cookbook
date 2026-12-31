@@ -1,0 +1,8 @@
+00:00 on watch: 2nd officer, 1 lookout
+00:00 47-32.1N 005-44.8W course 214 speed 13.2
+00:40 hold 3 -18.1 C
+01:55 hold 3 alarm: -14.6 C, compressor stopped
+02:10 engineer called
+02:48 compressor started again, hold 3 -13.9 C
+03:30 hold 3 -17.2 C
+04:00 watch handed over

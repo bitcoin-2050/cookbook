@@ -1,0 +1,3 @@
+ticket R-1
+receive lamp 10
+receive book 5

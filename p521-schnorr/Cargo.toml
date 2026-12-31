@@ -1,0 +1,49 @@
+[package]
+name = "cookbook-p521-schnorr"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+bitcoin2050-p2p.workspace = true
+bitcoin2050-p521-schnorr = { workspace = true, features = ["adaptor", "derivation", "frost", "musig2"] }
+bitcoin2050-primitives.workspace = true
+bitcoin2050-timed-stream.workspace = true
+chacha20poly1305 = "0.11"
+getrandom.workspace = true
+
+[[bin]]
+name = "sign-messages"
+path = "sign-messages/main.rs"
+
+[[bin]]
+name = "sign-together"
+path = "sign-together/main.rs"
+
+[[bin]]
+name = "two-of-three"
+path = "two-of-three/main.rs"
+
+[[bin]]
+name = "api-tokens"
+path = "api-tokens/main.rs"
+
+[[bin]]
+name = "signed-readings"
+path = "signed-readings/main.rs"
+
+[[bin]]
+name = "make-key-together"
+path = "make-key-together/main.rs"
+
+[[bin]]
+name = "sell-a-file"
+path = "sell-a-file/main.rs"
+
+[lints]
+workspace = true

@@ -1,0 +1,26 @@
+# What `python3 speed.py block-template` plays: the queue of `job-queue` for a whole night, without the network. It is no part of the book.
+[package]
+name = "block-template-speeds"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.89"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+bitcoin2050-block-template = "1.0.0"
+bitcoin2050-mempool-cluster = "1.0.0"
+bitcoin2050-primitives = "1.0.0"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+format_collect = "allow"
+
+[workspace]

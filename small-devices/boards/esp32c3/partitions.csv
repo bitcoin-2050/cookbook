@@ -1,0 +1,5 @@
+# Name,   Type, SubType,   Offset,   Size
+otadata,  data, ota,       0x9000,   0x2000
+device,   data, undefined, 0xB000,   0x5000
+ota_0,    app,  ota_0,     0x10000,  0xA0000
+ota_1,    app,  ota_1,     0xB0000,  0xA0000

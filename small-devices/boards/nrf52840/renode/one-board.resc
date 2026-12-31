@@ -1,0 +1,10 @@
+# One board. `$program` is its program, and its serial port is the network port `$port` of your computer.
+include $ORIGIN/flash.cs
+include $ORIGIN/serial_port.cs
+include $ORIGIN/two_wires.cs
+using sysbus
+mach create "board"
+machine LoadPlatformDescription $ORIGIN/nrf52840.repl
+sysbus LoadELF $program
+emulation CreateServerSocketTerminal $port "cable" false
+connector Connect sysbus.uart0 cable

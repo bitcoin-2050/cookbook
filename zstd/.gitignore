@@ -1,0 +1,4 @@
+# Keys never go in a repository.
+*.key
+*.line
+*.secret

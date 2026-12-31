@@ -1,0 +1,41 @@
+[package]
+name = "cookbook-p2p"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+bitcoin2050-p2p.workspace = true
+bitcoin2050-primitives.workspace = true
+
+[[bin]]
+name = "fetch-block"
+path = "fetch-block/main.rs"
+
+[[bin]]
+name = "watch-blocks"
+path = "watch-blocks/main.rs"
+
+[[bin]]
+name = "get-headers"
+path = "get-headers/main.rs"
+
+[[bin]]
+name = "serve-chain"
+path = "serve-chain/main.rs"
+
+[[bin]]
+name = "find-nodes"
+path = "find-nodes/main.rs"
+
+[[bin]]
+name = "record-messages"
+path = "record-messages/main.rs"
+
+[lints]
+workspace = true

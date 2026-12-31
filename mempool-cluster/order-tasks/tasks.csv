@@ -1,0 +1,11 @@
+task,worth,days,needs
+accounts,0,5,
+catalogue,200,4,
+cart,300,6,accounts;catalogue
+payment,900,8,cart
+invoices,250,5,payment
+search,160,9,catalogue
+reviews,180,7,accounts;catalogue
+newsletter,150,3,accounts
+dark mode,60,2,
+legal page,60,1,

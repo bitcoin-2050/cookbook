@@ -1,0 +1,13 @@
+step,failures,seconds,needs
+checkout,1,12,
+licences,4,6,checkout
+format,30,4,checkout
+build,45,180,checkout
+documentation,5,70,build
+package,2,40,build
+browser tests,40,600,package
+load tests,3,900,package
+database,1,35,checkout
+integration tests,50,400,build;database
+unit tests,80,90,build
+lint,60,60,build

@@ -1,0 +1,54 @@
+[package]
+name = "cookbook-consensus"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+bitcoin2050-consensus.workspace = true
+bitcoin2050-primitives.workspace = true
+bitcoin2050-timed-stream.workspace = true
+getrandom.workspace = true
+# A name with an accent is written in two ways: `public-draw` sees that it is the same.
+unicode-normalization = "0.1"
+serde_json.workspace = true
+
+[[bin]]
+name = "check-headers"
+path = "check-headers/main.rs"
+
+[[bin]]
+name = "form-guard"
+path = "form-guard/main.rs"
+
+[[bin]]
+name = "public-draw"
+path = "public-draw/main.rs"
+
+[[bin]]
+name = "follow-branches"
+path = "follow-branches/main.rs"
+
+[[bin]]
+name = "was-i-paid"
+path = "was-i-paid/main.rs"
+
+[[bin]]
+name = "next-halving"
+path = "next-halving/main.rs"
+
+[[bin]]
+name = "miners-leave"
+path = "miners-leave/main.rs"
+
+[[bin]]
+name = "dated-payment"
+path = "dated-payment/main.rs"
+
+[lints]
+workspace = true

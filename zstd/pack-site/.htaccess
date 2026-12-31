@@ -1,0 +1,37 @@
+# Without these two modules, the site goes out as before.
+<IfModule mod_rewrite.c>
+<IfModule mod_headers.c>
+RewriteEngine On
+
+# A browser that opens zstd gets the small copy of the page that it asks. Apache reads the address of the copy as if a browser had written it, where
+# %, # and ? have another meaning: a page with one of them in its name goes out as it is.
+RewriteCond %{HTTP:Accept-Encoding} (^|,)\s*zstd\s*(,|$|;(?!\s*q=0(\.0*)?\s*(,|$))) [NC]
+RewriteCond %{REQUEST_URI} ![%#?]
+RewriteCond %{REQUEST_FILENAME}.zst -f
+RewriteRule \.(css|html|js|json|map|mjs|svg|txt|wasm|xml)$ %{REQUEST_URI}.zst [L,E=packed:1]
+
+# Apache then comes back here with the name of the copy. A file that somebody downloads by its own name, export.json.zst, skips these
+# lines, and goes out as any file.
+RewriteCond %{ENV:REDIRECT_packed} !=1
+RewriteRule ^ - [L]
+RewriteRule \.css\.zst$ - [T=text/css;charset=utf-8]
+RewriteRule \.html\.zst$ - [T=text/html;charset=utf-8]
+RewriteRule \.m?js\.zst$ - [T=text/javascript;charset=utf-8]
+RewriteRule \.(json|map)\.zst$ - [T=application/json]
+RewriteRule \.svg\.zst$ - [T=image/svg+xml]
+RewriteRule \.txt\.zst$ - [T=text/plain;charset=utf-8]
+RewriteRule \.wasm\.zst$ - [T=application/wasm]
+RewriteRule \.xml\.zst$ - [T=application/xml]
+# It is compressed: not a second time.
+RewriteRule ^ - [E=no-gzip:1,E=no-brotli:1]
+
+Header set Content-Encoding zstd env=REDIRECT_packed
+Header merge Vary Accept-Encoding env=REDIRECT_packed
+<FilesMatch "\.(css|html|js|json|map|mjs|svg|txt|wasm|xml)$">
+    Header merge Vary Accept-Encoding
+</FilesMatch>
+</IfModule>
+</IfModule>
+<IfModule mod_mime.c>
+AddType application/zstd .zst
+</IfModule>

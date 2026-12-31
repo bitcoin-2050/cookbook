@@ -1,0 +1,3 @@
+out lamp-00003
+out lamp-00002
+out chair-00001

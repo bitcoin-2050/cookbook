@@ -1,0 +1,18 @@
+[package]
+name = "cookbook"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+publish.workspace = true
+build = "build.rs"
+
+[[bin]]
+name = "cookbook"
+path = "main.rs"
+
+[lints]
+workspace = true

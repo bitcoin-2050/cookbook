@@ -1,0 +1,27 @@
+ticket T1-1
+sell lamp 2 1999
+load K7QM-3F0T-9XBA-52WE 5000
+cash 8998
+points ada +89
+---
+ticket T1-1
+sell lamp 2 1999
+load K7QM-3F0T-9XBA-52WE 5000
+cash 8998
+points ada +89
+---
+ticket T1-2
+sell lamp 9 1999
+cash 17991
+---
+ticket T1-3
+sell book 1 1500
+card K7QM-3F0T-9XBA-52WE 1400
+points ada -89
+cash 10
+---
+ticket T1-4
+sell book 1 1500
+card K7QM-3F0T-9XBA-52WE 1400
+points ada -89
+cash 11

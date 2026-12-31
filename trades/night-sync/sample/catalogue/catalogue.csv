@@ -1,0 +1,6 @@
+name,worth,needs
+zones,0,
+fares,5000,zones
+table-a,0,
+blocked-a-1,9000,table-a
+blocked-a-2,300,table-a

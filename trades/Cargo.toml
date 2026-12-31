@@ -1,0 +1,148 @@
+[package]
+name = "cookbook-trades"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+bitcoin2050-block-files.workspace = true
+bitcoin2050-compact-encoding.workspace = true
+bitcoin2050-consensus.workspace = true
+bitcoin2050-mempool-cluster.workspace = true
+bitcoin2050-p521-schnorr.workspace = true
+bitcoin2050-primitives.workspace = true
+bitcoin2050-private-line.workspace = true
+bitcoin2050-shrincs.workspace = true
+bitcoin2050-snapshot.workspace = true
+bitcoin2050-swiftsync.workspace = true
+bitcoin2050-utxo-store.workspace = true
+bitcoin2050-zstd.workspace = true
+chacha20poly1305.workspace = true
+getrandom.workspace = true
+sha2.workspace = true
+unicode-normalization.workspace = true
+zeroize.workspace = true
+
+# Which file it is on the disk, that Rust alone does not say on Windows.
+[target.'cfg(windows)'.dependencies]
+winapi-util.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "rushes-shuttle"
+path = "rushes-shuttle/main.rs"
+
+[[bin]]
+name = "sealed-readings"
+path = "sealed-readings/main.rs"
+
+[[bin]]
+name = "night-sync"
+path = "night-sync/main.rs"
+
+[[bin]]
+name = "night-alerts"
+path = "night-alerts/main.rs"
+
+[[bin]]
+name = "election-results"
+path = "election-results/main.rs"
+
+[[bin]]
+name = "trial-draw"
+path = "trial-draw/main.rs"
+
+[[bin]]
+name = "lot-inspection"
+path = "lot-inspection/main.rs"
+
+[[bin]]
+name = "account-statements"
+path = "account-statements/main.rs"
+
+[[bin]]
+name = "test-bench"
+path = "test-bench/main.rs"
+
+[[bin]]
+name = "satellite-pass"
+path = "satellite-pass/main.rs"
+
+[[bin]]
+name = "custody-log"
+path = "custody-log/main.rs"
+
+[[bin]]
+name = "train-recorder"
+path = "train-recorder/main.rs"
+
+[[bin]]
+name = "cold-chain"
+path = "cold-chain/main.rs"
+
+[[bin]]
+name = "ward-orders"
+path = "ward-orders/main.rs"
+
+[[bin]]
+name = "bill-to-check"
+path = "bill-to-check/main.rs"
+
+[[bin]]
+name = "calibration-gate"
+path = "calibration-gate/main.rs"
+
+[[bin]]
+name = "branch-ledger"
+path = "branch-ledger/main.rs"
+
+[[bin]]
+name = "trade-items"
+path = "trade-items/main.rs"
+
+[[bin]]
+name = "site-alarms"
+path = "site-alarms/main.rs"
+
+[[bin]]
+name = "sealed-posts"
+path = "sealed-posts/main.rs"
+
+[[bin]]
+name = "watch-a-fleet"
+path = "watch-a-fleet/main.rs"
+
+[[bin]]
+name = "deeds-register"
+path = "deeds-register/main.rs"
+
+[[bin]]
+name = "satellite-orders"
+path = "satellite-orders/main.rs"
+
+[[bin]]
+name = "flight-vault"
+path = "flight-vault/main.rs"
+
+[[bin]]
+name = "meter-readings"
+path = "meter-readings/main.rs"
+
+[[bin]]
+name = "ship-to-port"
+path = "ship-to-port/main.rs"
+
+[[bin]]
+name = "send-run"
+path = "send-run/main.rs"
+
+[[bin]]
+name = "till-closing"
+path = "till-closing/main.rs"

@@ -1,0 +1,2 @@
+day 0.2516
+night 0.1840 from 22 to 6

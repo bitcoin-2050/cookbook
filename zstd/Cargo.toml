@@ -1,0 +1,105 @@
+[package]
+name = "cookbook-zstd"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+bitcoin2050-primitives.workspace = true
+bitcoin2050-private-line.workspace = true
+bitcoin2050-shrincs.workspace = true
+bitcoin2050-timed-stream.workspace = true
+bitcoin2050-zstd.workspace = true
+chacha20poly1305.workspace = true
+curve25519-dalek.workspace = true
+getrandom.workspace = true
+tar = "0.4"
+zeroize.workspace = true
+
+[dev-dependencies]
+hkdf = "0.13"
+sha2 = { version = "0.11", default-features = false }
+
+[[bin]]
+name = "compressed-log"
+path = "compressed-log/main.rs"
+
+[[bin]]
+name = "small-messages"
+path = "small-messages/main.rs"
+
+[[bin]]
+name = "backup-folder"
+path = "backup-folder/main.rs"
+
+[[bin]]
+name = "compress-files"
+path = "compress-files/main.rs"
+
+[[bin]]
+name = "pack-old-logs"
+path = "pack-old-logs/main.rs"
+
+[[bin]]
+name = "search-logs"
+path = "search-logs/main.rs"
+
+[[bin]]
+name = "receive-uploads"
+path = "receive-uploads/main.rs"
+
+[[bin]]
+name = "serve-pages"
+path = "serve-pages/main.rs"
+
+[[bin]]
+name = "keep-in-memory"
+path = "keep-in-memory/main.rs"
+
+[[bin]]
+name = "choose-level"
+path = "choose-level/main.rs"
+
+[[bin]]
+name = "hour-of-a-log"
+path = "hour-of-a-log/main.rs"
+
+[[bin]]
+name = "many-files-in-one"
+path = "many-files-in-one/main.rs"
+
+[[bin]]
+name = "send-update"
+path = "send-update/main.rs"
+
+[[bin]]
+name = "live-prices"
+path = "live-prices/main.rs"
+
+[[bin]]
+name = "change-dictionary"
+path = "change-dictionary/main.rs"
+
+[[bin]]
+name = "export-table"
+path = "export-table/main.rs"
+
+[[bin]]
+name = "tar-archive"
+path = "tar-archive/main.rs"
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "pack-site"
+path = "pack-site/main.rs"
+
+[[bin]]
+name = "zstd-proxy"
+path = "zstd-proxy/main.rs"

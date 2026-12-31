@@ -1,0 +1,10 @@
+[Unit]
+Description=My shop, and its compressed log
+After=network.target
+
+[Service]
+ExecStart=/bin/sh -c '/usr/local/bin/shop 2>&1 | /usr/local/bin/until-the-end.sh /var/log/shop'
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

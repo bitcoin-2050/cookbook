@@ -1,0 +1,7 @@
+in lamp-00001
+in lamp-00002
+in lamp-00003
+in lamp-00004
+in chair-00001
+in chair-00002
+in chair-00003

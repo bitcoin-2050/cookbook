@@ -1,0 +1,56 @@
+[package]
+name = "cookbook-utxo-store"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+bitcoin2050-block-files = { workspace = true, features = ["spent-coins"] }
+bitcoin2050-primitives.workspace = true
+bitcoin2050-private-line.workspace = true
+bitcoin2050-utxo-store.workspace = true
+getrandom.workspace = true
+
+[[bin]]
+name = "follow-chain"
+path = "follow-chain/main.rs"
+
+[[bin]]
+name = "is-it-spent"
+path = "is-it-spent/main.rs"
+
+[[bin]]
+name = "seen-before"
+path = "seen-before/main.rs"
+
+[[bin]]
+name = "gift-cards"
+path = "gift-cards/main.rs"
+
+[[bin]]
+name = "ticket-doors"
+path = "ticket-doors/main.rs"
+
+[[bin]]
+name = "loyalty-points"
+path = "loyalty-points/main.rs"
+
+[[bin]]
+name = "sell-seats"
+path = "sell-seats/main.rs"
+
+[[bin]]
+name = "invitations"
+path = "invitations/main.rs"
+
+[[bin]]
+name = "load-parts"
+path = "load-parts/main.rs"
+
+[lints]
+workspace = true

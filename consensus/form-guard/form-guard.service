@@ -1,0 +1,12 @@
+[Unit]
+Description=The contact form of my site
+After=network.target
+
+[Service]
+ExecStart=/usr/local/bin/form-guard serve 8090 /var/lib/form-guard
+StateDirectory=form-guard
+Restart=always
+DynamicUser=yes
+
+[Install]
+WantedBy=multi-user.target
