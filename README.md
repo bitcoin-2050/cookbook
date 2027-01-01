@@ -226,6 +226,14 @@ Every recipe has its tests, which read the sample or play the other side: a node
 
 The recipes about `ipc` are for Linux and macOS: on Windows, run `cargo test --release --workspace --exclude cookbook-ipc`.
 
+## For teachers
+
+Take any recipe for your course: copy it, change it, hand it out, translate it. They are all under the Apache License 2.0.
+
+Each program starts with one command, and its page says what to look at. The pages can be read in sixteen languages on [bitcoin2050.org](https://bitcoin2050.org/cookbook/).
+
+A star marks a program that uses a library under the GNU AGPL: students who pass such a program on give its source with it. [See what each license asks](#license).
+
 ## License
 
 Copyright 2026 Mounir R'Quiba. The recipes are under the Apache License 2.0: copy them where you like. The crates that they use have their own license, and it counts for the program that you build:
