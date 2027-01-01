@@ -47,6 +47,8 @@ cargo clippy --release --all-targets
 cargo test --release
 ```
 
+Some tests open hundreds of connections at once, and a terminal of macOS allows a program 256 open files. There, type `ulimit -n 4096` first.
+
 ## Tests
 
 Every change comes with its tests. The name of a test starts with what it proves:
