@@ -8,8 +8,8 @@ struct TestFolder(PathBuf);
 
 impl TestFolder {
     fn new(test: &str) -> Self {
-        let folder =
-            std::env::temp_dir().join(format!("cookbook-typed-{}-{test}", std::process::id()));
+        let folder = whole(&std::env::temp_dir())
+            .join(format!("cookbook-typed-{}-{test}", std::process::id()));
         fs::create_dir(&folder).unwrap();
         Self(folder)
     }
@@ -40,9 +40,19 @@ impl Drop for TestFolder {
 const MANIFEST: &str =
     "[package]\nname = \"shop\"\nversion = \"0.1.0\"\nedition = \"2024\"\n\n[dependencies]\n";
 
+/// On Windows, where nobody types it.
+const START_OF_A_WHOLE_PATH: &str = r"\\?\";
+
 fn cookbook(folder: &Path, words: &[&str]) -> Output {
     let mut command = Command::new(env!("CARGO_BIN_EXE_cookbook"));
     command.args(words).current_dir(folder).env("CARGO_NET_OFFLINE", "true").output().unwrap()
+}
+
+/// The whole name of a folder. The temporary one may come with another: a short one on Windows, as `C:\Users\RUNNER~1`, or through a link on
+/// macOS. The command tells the name that the system gives it, and that is not the same one everywhere.
+fn whole(folder: &Path) -> PathBuf {
+    let whole = fs::canonicalize(folder).unwrap().display().to_string();
+    whole.trim_start_matches(START_OF_A_WHOLE_PATH).into()
 }
 
 fn said(bytes: &[u8]) -> String {
@@ -85,6 +95,31 @@ fn passing_a_program_is_added_to_the_project_where_somebody_is() {
     assert_eq!(manifest.matches("path = \"fee-of\"").count(), 1, "{manifest}");
     assert!(shop.0.join("fee-of/src/lib.rs").is_file());
     assert!(!shop.0.join("src/fee-of").exists());
+}
+
+/// What the tests expect to read starts with this name.
+#[test]
+fn derived_the_folder_of_a_test_has_its_whole_name() {
+    let folder = TestFolder::new("whole");
+    assert_eq!(folder.0, whole(&folder.0));
+}
+
+/// The reader finds in the answer the name that their terminal shows, and not another one of the same folder.
+#[cfg(windows)]
+#[test]
+fn neutral_a_folder_keeps_the_short_name_that_it_was_entered_by() {
+    let shop = TestFolder::with_a_project("entered-by-a-short-name");
+    fs::write(shop.0.join("Cargo.toml"), with_a_stand_in(MANIFEST, &shop.0)).unwrap();
+    let mut shell = Command::new("cmd");
+    shell.args(["/d", "/c", "for %I in (.) do @echo %~snxI"]).current_dir(&shop.0);
+    let short_name = said(&shell.output().unwrap().stdout);
+    let entered = shop.0.with_file_name(short_name.trim());
+
+    let output = cookbook(&entered, &["add", "fee-of"]);
+
+    let told = format!("fee-of is in {}, and", entered.join("fee-of").display());
+    assert!(said(&output.stdout).starts_with(&told), "{told}: {output:?}");
+    assert!(shop.0.join("fee-of/src/lib.rs").is_file());
 }
 
 /// The page has its reader write `use bitcoin2050_primitives::…`: a program does not see the crates of its library, so they are in its own
