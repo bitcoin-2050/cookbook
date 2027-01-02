@@ -99,33 +99,54 @@ fn breaking_a_log_that_a_server_has_open_stays() {
     assert!(pack(&log, IfHidden::PackIt).unwrap().is_some());
 }
 
+/// The log, for a server that starts once there is a copy beside it in the folder. None when the log is gone: the copy is over.
+fn opened_during_the_copy(log: &Path, folder: &Path) -> Option<File> {
+    let start = Instant::now();
+    while log.exists() {
+        assert!(start.elapsed() < Duration::from_secs(20), "no copy has begun");
+        if fs::read_dir(folder).unwrap().count() > 1 {
+            return File::options().append(true).open(log).ok();
+        }
+    }
+    None
+}
+
+/// Whether the server had opened its log before the copy was over: a busy computer may leave it aside for too long.
+fn stays_when_it_is_opened_meanwhile(keeps_it_open: bool) -> bool {
+    let folder = TestFolder::new(&format!("logs-meanwhile-{keeps_it_open}"));
+    let whole = text(1).repeat(80);
+    let log = write_log(&folder, "access.log", &whole, 10);
+    let (path, place) = (log.clone(), folder.to_path_buf());
+    let (says, is_there) = channel();
+    let server = thread::spawn(move || {
+        says.send(()).unwrap();
+        let Some(mut own_log) = opened_during_the_copy(&path, &place) else {
+            return false;
+        };
+        if keeps_it_open {
+            thread::sleep(Duration::from_secs(5));
+        }
+        own_log.write_all(b"GET /today 200\n").unwrap();
+        true
+    });
+    is_there.recv().unwrap();
+    let packed = pack(&log, IfHidden::PackIt).unwrap();
+    if !server.join().unwrap() {
+        return false;
+    }
+    assert!(packed.is_none(), "{keeps_it_open}");
+    assert_eq!(folder.names(), ["access.log"]);
+    assert!(fs::read(&log).unwrap() == [&whole[..], b"GET /today 200\n"].concat());
+    true
+}
+
 /// A server that starts while its log is compressed: whether it keeps it open, or opens it for each line.
 #[test]
 fn breaking_a_log_opened_meanwhile_stays() {
+    const MOST_TRIES: usize = 20;
     for keeps_it_open in [true, false] {
-        let folder = TestFolder::new(&format!("logs-meanwhile-{keeps_it_open}"));
-        let whole = text(1).repeat(80);
-        let log = write_log(&folder, "access.log", &whole, 10);
-        let (path, place) = (log.clone(), folder.to_path_buf());
-        let (says, is_there) = channel();
-        let server = thread::spawn(move || {
-            says.send(()).unwrap();
-            let start = Instant::now();
-            // The copy has begun.
-            while fs::read_dir(&place).unwrap().count() == 1 {
-                assert!(start.elapsed() < Duration::from_secs(20));
-            }
-            let mut own_log = File::options().append(true).open(path).unwrap();
-            if keeps_it_open {
-                thread::sleep(Duration::from_secs(5));
-            }
-            own_log.write_all(b"GET /today 200\n").unwrap();
-        });
-        is_there.recv().unwrap();
-        assert!(pack(&log, IfHidden::PackIt).unwrap().is_none(), "{keeps_it_open}");
-        server.join().unwrap();
-        assert_eq!(folder.names(), ["access.log"]);
-        assert!(fs::read(&log).unwrap() == [&whole[..], b"GET /today 200\n"].concat());
+        let mut tries = (0..MOST_TRIES).map(|_| stays_when_it_is_opened_meanwhile(keeps_it_open));
+        assert!(tries.any(|was_opened| was_opened), "the server never came in time");
     }
 }
 
