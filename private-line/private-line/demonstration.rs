@@ -5,8 +5,9 @@ use std::fs;
 use std::net::{SocketAddr, TcpListener};
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::mpsc::{Receiver, channel};
 use std::thread;
+use std::time::Duration;
 
 use bitcoin2050_private_line::{
     Caller, Door, OwnKey, PeopleInFolder, Person, new_key_files, serve,
@@ -18,14 +19,20 @@ use crate::stock::{PURPOSE, answer, ask};
 
 const ITEM: &str = "blue mug";
 const LEFT: &str = "12";
+/// The calls that came before the one that is said again: the till alone, listened to, and with a bit changed.
+const CALLS_BEFORE_THE_REPLAY: usize = 3;
+/// The call of the till, and the same one said again.
+const CALLS_OF_THE_REPLAY: usize = 2;
+/// A warehouse that did not end a call after this long is broken.
+const LONG_ENOUGH: Duration = Duration::from_secs(30);
 
 /// The keys and the stock of the demonstration, in a folder that goes away at the end.
 struct Shop {
     folder: PathBuf,
     address: SocketAddr,
     warehouse: Person,
-    /// How many calls the warehouse answered.
-    answered: Arc<AtomicUsize>,
+    /// For each call that the warehouse has ended, whether it answered.
+    ended_calls: Receiver<bool>,
 }
 
 pub fn run() -> Result<Vec<String>, Box<dyn Error>> {
@@ -52,10 +59,11 @@ pub fn run() -> Result<Vec<String>, Box<dyn Error>> {
         if was_answered { &answer } else { "the call ends, without an answer" },
     );
 
-    let answered_before = shop.answered.load(Ordering::SeqCst);
+    shop.count_answered(CALLS_BEFORE_THE_REPLAY)?;
     shop.attacked(Attack::Replay, &till)?;
     // One for the till, and none for the call that was said again.
-    let replays = shop.answered.load(Ordering::SeqCst) - answered_before - 1;
+    let answered = shop.count_answered(CALLS_OF_THE_REPLAY)?;
+    let replays = answered.checked_sub(1).ok_or("the warehouse did not answer the till")?;
     show("they say it all again:", &format!("answered {replays} times"));
 
     show("they stand in the middle:", &shop.attacked(Attack::Between(PURPOSE), &till)?.0);
@@ -78,22 +86,32 @@ impl Shop {
         )?;
         let listener = TcpListener::bind("127.0.0.1:0")?;
         let address = listener.local_addr()?;
-        let (stock, answered) = (folder.join("stock"), Arc::new(AtomicUsize::new(0)));
-        let count = Arc::clone(&answered);
+        let stock = folder.join("stock");
+        let (end_of_a_call, ended_calls) = channel();
         thread::spawn(move || {
             serve(&listener, &Arc::new(door), move |_, till| {
-                if till.and_then(|till| answer(till, &stock)).is_ok() {
-                    count.fetch_add(1, Ordering::SeqCst);
-                }
+                let was_answered = till.and_then(|till| answer(till, &stock)).is_ok();
+                end_of_a_call.send(was_answered).ok(); // the demonstration may be over
             })
         });
         let warehouse = Person { name: "the warehouse".to_owned(), ..warehouse };
-        Ok(Self { folder, address, warehouse, answered })
+        Ok(Self { folder, address, warehouse, ended_calls })
     }
 
     fn keys(&self, name: &str) -> Result<Caller, Box<dyn Error>> {
         new_key_files(self.folder.join(name))?;
         Ok(Caller::new(PURPOSE, OwnKey::from_file(self.folder.join(format!("{name}.secret")))?))
+    }
+
+    /// How many of the next `calls` the warehouse answered, once it has ended them all: the caller has its answer a little before.
+    fn count_answered(&self, calls: usize) -> Result<usize, Box<dyn Error>> {
+        let mut answered = 0;
+        for _ in 0..calls {
+            if self.ended_calls.recv_timeout(LONG_ENOUGH)? {
+                answered += 1;
+            }
+        }
+        Ok(answered)
     }
 
     /// What the caller learns, or why it learns nothing.
