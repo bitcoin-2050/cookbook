@@ -12,22 +12,51 @@ use next_call::next_call;
 #[path = "../../p2p/shared/next_call.rs"]
 mod next_call;
 
+/// Somebody on the way takes two words for two when they have the first one before the second one comes, and when that one comes within two seconds.
+/// Right between the two: a busy computer may wake them late.
+const TIME_BETWEEN_TWO_WORDS: Duration = Duration::from_secs(1);
+
 /// A program with no protection at all: it answers `kept` to whatever it hears, and tells the test what that was.
-fn naive_program() -> (SocketAddr, Receiver<String>) {
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let address = listener.local_addr().unwrap();
-    let (sender, heard) = channel();
-    thread::spawn(move || {
-        for caller in listener.incoming() {
-            let (mut caller, mut order) = (caller.unwrap(), String::new());
-            caller.read_to_string(&mut order).unwrap();
-            caller.write_all(b"kept").unwrap();
-            if sender.send(order).is_err() {
-                return;
+struct NaiveProgram {
+    address: SocketAddr,
+    /// Somebody has called, and may not have said anything yet.
+    is_called: Receiver<()>,
+    heard: Receiver<String>,
+}
+
+impl NaiveProgram {
+    fn new() -> Self {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        let ((says_called, is_called), (sender, heard)) = (channel(), channel());
+        thread::spawn(move || {
+            for caller in listener.incoming() {
+                let (mut caller, mut order) = (caller.unwrap(), String::new());
+                says_called.send(()).ok(); // the test may have ended
+                caller.read_to_string(&mut order).unwrap();
+                caller.write_all(b"kept").unwrap();
+                if sender.send(order).is_err() {
+                    return;
+                }
             }
-        }
-    });
-    (address, heard)
+        });
+        Self { address, is_called, heard }
+    }
+
+    /// Calls `address`, that leads here, and gives the answer. Two writes, as a call has.
+    fn order_at(&self, address: SocketAddr) -> String {
+        let mut stream = TcpStream::connect(address).unwrap();
+        stream.set_nodelay(true).unwrap();
+        // Whoever is on the way has our call, and has made theirs.
+        self.is_called.recv_timeout(Duration::from_secs(20)).unwrap();
+        stream.write_all(b"pay ").unwrap();
+        thread::sleep(TIME_BETWEEN_TWO_WORDS);
+        stream.write_all(b"5 to ana").unwrap();
+        stream.shutdown(Shutdown::Write).unwrap();
+        let mut answer = String::new();
+        stream.read_to_string(&mut answer).unwrap();
+        answer
+    }
 }
 
 /// Puts the attacker in front of `target`.
@@ -43,25 +72,12 @@ fn on_the_way(target: SocketAddr, kind: Attack) -> (SocketAddr, JoinHandle<Loot>
     (address, attacker)
 }
 
-/// Two writes, as a call has.
-fn order(address: SocketAddr) -> String {
-    let mut stream = TcpStream::connect(address).unwrap();
-    stream.set_nodelay(true).unwrap();
-    stream.write_all(b"pay ").unwrap();
-    thread::sleep(Duration::from_millis(200));
-    stream.write_all(b"5 to ana").unwrap();
-    stream.shutdown(Shutdown::Write).unwrap();
-    let mut answer = String::new();
-    stream.read_to_string(&mut answer).unwrap();
-    answer
-}
-
 #[test]
 fn passing_an_order_in_clear_is_read_by_somebody_who_listens() {
-    let (target, heard) = naive_program();
-    let (address, attacker) = on_the_way(target, Attack::Listen);
-    assert_eq!(order(address), "kept");
-    assert_eq!(heard.recv().unwrap(), "pay 5 to ana");
+    let target = NaiveProgram::new();
+    let (address, attacker) = on_the_way(target.address, Attack::Listen);
+    assert_eq!(target.order_at(address), "kept");
+    assert_eq!(target.heard.recv().unwrap(), "pay 5 to ana");
     let loot = attacker.join().unwrap();
     assert_eq!(loot.bytes, b"pay 5 to anakept");
     assert_eq!(loot.lines[1..], ["pay 5 to anakept"]);
@@ -69,23 +85,26 @@ fn passing_an_order_in_clear_is_read_by_somebody_who_listens() {
 
 #[test]
 fn breaking_an_order_in_clear_is_changed_without_a_word() {
-    let (target, heard) = naive_program();
-    let (address, attacker) = on_the_way(target, Attack::Change);
-    assert_eq!(order(address), "kept");
-    assert_eq!(heard.recv().unwrap(), "pay 5 to!ana");
+    let target = NaiveProgram::new();
+    let (address, attacker) = on_the_way(target.address, Attack::Change);
+    assert_eq!(target.order_at(address), "kept");
+    assert_eq!(target.heard.recv().unwrap(), "pay 5 to!ana");
     attacker.join().unwrap();
 }
 
 #[test]
 fn inverse_an_order_in_clear_that_is_said_again_is_obeyed_again() {
-    let (target, heard) = naive_program();
-    let (address, attacker) = on_the_way(target, Attack::Replay);
-    assert_eq!(order(address), "kept");
+    let target = NaiveProgram::new();
+    let (address, attacker) = on_the_way(target.address, Attack::Replay);
+    assert_eq!(target.order_at(address), "kept");
     let loot = attacker.join().unwrap();
     let again =
         "the same bytes again, in a new call: 4 bytes came back, then the other end hung up";
     assert_eq!(loot.lines[2], again);
-    assert_eq!([heard.recv().unwrap(), heard.recv().unwrap()], ["pay 5 to ana", "pay 5 to ana"]);
+    assert_eq!(
+        [target.heard.recv().unwrap(), target.heard.recv().unwrap()],
+        ["pay 5 to ana", "pay 5 to ana"]
+    );
 }
 
 /// In the middle of two calls, the attacker reads what both encrypt: that is why each end must know who the other is.
@@ -154,15 +173,15 @@ fn breaking_a_call_that_never_comes_is_not_waited_for_without_end() {
 /// The password of a web page goes by in a line of its own; a call that is encrypted shows nothing.
 #[test]
 fn derived_a_password_in_clear_is_shown_and_noise_is_not() {
-    let (target, _heard) = naive_program();
-    let (address, attacker) = on_the_way(target, Attack::Listen);
+    let target = NaiveProgram::new();
+    let (address, attacker) = on_the_way(target.address, Attack::Listen);
     let mut browser = TcpStream::connect(address).unwrap();
     browser.write_all(b"GET / HTTP/1.1\r\nAuthorization: Bearer hush\r\n\r\n").unwrap();
     browser.shutdown(Shutdown::Write).unwrap();
     assert_eq!(attacker.join().unwrap().lines[1..], ["Authorization: Bearer hush"]);
 
-    let (target, _heard) = naive_program();
-    let (address, attacker) = on_the_way(target, Attack::Listen);
+    let target = NaiveProgram::new();
+    let (address, attacker) = on_the_way(target.address, Attack::Listen);
     let mut noise = TcpStream::connect(address).unwrap();
     noise.write_all(&(0..=255).collect::<Vec<u8>>()[128..]).unwrap();
     noise.shutdown(Shutdown::Write).unwrap();
@@ -246,8 +265,8 @@ fn inverse_what_may_be_a_key_goes_by_as_it_is_and_is_changed_in_a_new_call() {
 
 #[test]
 fn breaking_an_attack_that_could_change_nothing_does_not_reassure() {
-    let (target, _heard) = naive_program();
-    let (address, attacker) = on_the_way(target, Attack::Change);
+    let target = NaiveProgram::new();
+    let (address, attacker) = on_the_way(target.address, Attack::Change);
     TcpStream::connect(address).unwrap().shutdown(Shutdown::Write).unwrap();
     let lines: Vec<String> = attacker.join().unwrap().shown().cloned().collect();
     assert_eq!(lines[1], "nothing was changed, this says nothing of your program");
