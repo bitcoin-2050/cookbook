@@ -2,7 +2,6 @@ use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::net::{Shutdown, SocketAddr, TcpStream};
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -258,7 +257,7 @@ fn inverse_who_leaves_may_come_back() {
 
 /// A Wi-Fi that carries the calls of the doors, each after a while. It loses that many of the next answers of the hall, and the call with
 /// each.
-fn wifi_to(hall: SocketAddr, answers_to_lose: &Arc<AtomicUsize>, delay: Duration) -> SocketAddr {
+fn wifi_to(hall: SocketAddr, answers_to_lose: &Arc<Mutex<usize>>, delay: Duration) -> SocketAddr {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let address = listener.local_addr().unwrap();
     let answers_to_lose = Arc::clone(answers_to_lose);
@@ -276,11 +275,18 @@ fn wifi_to(hall: SocketAddr, answers_to_lose: &Arc<AtomicUsize>, delay: Duration
     address
 }
 
-fn carry_answers(mut hall: TcpStream, mut door: TcpStream, answers_to_lose: &AtomicUsize) {
+/// Whether this answer is lost.
+fn lose_one(left: &mut usize) -> bool {
+    let is_lost = *left > 0;
+    *left = left.saturating_sub(1);
+    is_lost
+}
+
+fn carry_answers(mut hall: TcpStream, mut door: TcpStream, answers_to_lose: &Mutex<usize>) {
     let mut piece = [0; 4096];
     while let Ok(count @ 1..) = hall.read(&mut piece) {
-        if answers_to_lose.load(Ordering::SeqCst) > 0 {
-            answers_to_lose.fetch_sub(1, Ordering::SeqCst);
+        // In one step: the test may say meanwhile that there is none left to lose, and one less than none is the largest number.
+        if lose_one(&mut answers_to_lose.lock().unwrap()) {
             hall.shutdown(Shutdown::Both).unwrap();
             door.shutdown(Shutdown::Both).unwrap();
             return;
@@ -293,11 +299,11 @@ fn carry_answers(mut hall: TcpStream, mut door: TcpStream, answers_to_lose: &Ato
 #[test]
 fn derived_a_line_that_falls_refuses_nobody() {
     let evening = Evening::new("falls");
-    let answers_to_lose = Arc::new(AtomicUsize::new(0));
+    let answers_to_lose = Arc::new(Mutex::new(0));
     let wifi = wifi_to(evening.address, &answers_to_lose, Duration::ZERO);
     let mut north = evening.door_through("doors/north", wifi);
     assert_eq!(said(&mut north, Order::List, "").1, "0 inside: ");
-    answers_to_lose.store(1, Ordering::SeqCst);
+    *answers_to_lose.lock().unwrap() = 1;
     assert_eq!(said(&mut north, Order::Enter, TICKET), (true, "welcome".to_owned()));
     assert_eq!(said(&mut north, Order::List, "").1, "1 inside: K7QM3F0T");
     let entries = evening.log.lock().unwrap().iter().filter(|line| line.contains("enter")).count();
@@ -309,17 +315,17 @@ fn derived_a_line_that_falls_refuses_nobody() {
 #[test]
 fn derived_an_answer_that_was_lost_is_given_later() {
     let evening = Evening::new("later");
-    let answers_to_lose = Arc::new(AtomicUsize::new(0));
+    let answers_to_lose = Arc::new(Mutex::new(0));
     let wifi = wifi_to(evening.address, &answers_to_lose, Duration::ZERO);
     for (order, answer) in [(Order::Enter, "welcome"), (Order::Leave, "goodbye")] {
         let mut north = evening.door_through("doors/north", wifi);
         said(&mut north, Order::List, "");
-        answers_to_lose.store(usize::MAX, Ordering::SeqCst);
+        *answers_to_lose.lock().unwrap() = usize::MAX;
         assert!(north.ask(order, TICKET).is_err());
         drop(north);
         let mut north = evening.door_through("doors/north", wifi);
         assert!(north.ask(order, TICKET).is_err());
-        answers_to_lose.store(0, Ordering::SeqCst);
+        *answers_to_lose.lock().unwrap() = 0;
         assert_eq!(said(&mut north, order, TICKET), (true, answer.to_owned()));
         // The same ticket once more is somebody else.
         assert!(!said(&mut north, order, TICKET).0);
