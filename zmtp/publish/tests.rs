@@ -392,10 +392,16 @@ fn neutral_a_listener_that_reads_nothing_holds_nobody() {
     let body = vec![b'x'; LARGEST_MESSAGE_BYTES];
     let started = Instant::now();
     let heard: usize = (0..3_000).map(|_| publisher.publish("orders", &body).unwrap()).sum();
-    assert!(heard < 3_000 && started.elapsed() < PATIENCE);
+    // A line that takes nothing is given up after ten seconds: nobody waited for that.
+    assert!(heard < 3_000 && started.elapsed() < PATIENCE / 4);
     let mut awake = subscribed(&address, "");
-    publish_to(1, &publisher, "orders", "end");
-    assert_eq!(next_body(&mut awake), b"end");
+    let awake = thread::spawn(move || next_body(&mut awake));
+    // The line of the one who sleeps may take one more now and then, and count for a listener: it is said until the other one has it.
+    while !awake.is_finished() {
+        publisher.publish("orders", b"end").unwrap();
+        thread::sleep(Duration::from_millis(5));
+    }
+    assert_eq!(awake.join().unwrap(), b"end");
     assert_eq!(next_body(&mut asleep), b"first");
 }
 
