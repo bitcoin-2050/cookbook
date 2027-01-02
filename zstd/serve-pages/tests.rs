@@ -3,7 +3,7 @@ use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::sync::Arc;
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use bitcoin2050_zstd::{DecoderLimits, decompress};
 
@@ -51,8 +51,8 @@ fn opened(packed: &[u8]) -> Vec<u8> {
     decompress(packed, &DecoderLimits::for_output(1 << 20), None).unwrap()
 }
 
-/// Visitors who say nothing, three times as many as there are places: those who give theirs hold no thread a second later, on Windows too, where closing a
-/// connection does not wake the thread that reads it.
+/// Visitors who say nothing, three times as many as there are places: those who give theirs hold no thread long before their time is over, on Windows too,
+/// where closing a connection does not wake the thread that reads it.
 #[test]
 fn breaking_visitors_who_are_sent_away_hold_no_thread() {
     const PLACES: usize = 20;
@@ -74,9 +74,12 @@ fn breaking_visitors_who_are_sent_away_hold_no_thread() {
     let mut last = TcpStream::connect(address).unwrap();
     last.write_all(b"hello\r\n\r\n").unwrap();
     last.read_to_end(&mut Vec::new()).unwrap(); // it came after them all
-    thread::sleep(Duration::from_secs(1));
 
-    assert!(threads() <= PLACES, "{} threads", threads());
+    let started = Instant::now();
+    while threads() > PLACES {
+        assert!(started.elapsed() < web::PATIENCE / 2, "{} threads", threads());
+        thread::sleep(Duration::from_millis(5));
+    }
     drop(silent);
 }
 

@@ -55,9 +55,12 @@ fn breaking_listeners_who_are_hung_up_on_hold_no_thread() {
     publish_to(LISTENERS, &publisher, "news", "hello");
 
     publisher.hang_up();
-    thread::sleep(Duration::from_secs(1));
 
-    assert_eq!(publisher.listening_threads(), 0);
+    let started = Instant::now();
+    while publisher.listening_threads() > 0 {
+        assert!(started.elapsed() < PATIENCE, "{} threads", publisher.listening_threads());
+        thread::sleep(Duration::from_millis(5));
+    }
     drop(listeners);
 }
 

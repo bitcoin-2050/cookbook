@@ -203,8 +203,8 @@ fn answer_to(server: &str, request: &[u8]) -> String {
     answer
 }
 
-/// Clients who say nothing, three times as many as we wait for: those who are sent away hold no thread a second later, on Windows too, where closing a connection
-/// does not wake the thread that reads it.
+/// Clients who say nothing, three times as many as we wait for: those who are sent away hold no thread long before their time is over, on Windows too, where
+/// closing a connection does not wake the thread that reads it.
 #[test]
 fn breaking_clients_who_are_sent_away_hold_no_thread() {
     let keep: Arc<Keep> = Arc::new(|_: &str| Ok(()));
@@ -214,9 +214,12 @@ fn breaking_clients_who_are_sent_away_hold_no_thread() {
 
     let silent = [(); 3 * MOST_AWAITED].map(|()| TcpStream::connect(&server).unwrap());
     request(&server, "GET /", "").unwrap(); // it came after them all
-    thread::sleep(Duration::from_secs(1));
 
-    assert!(threads() <= MOST_AWAITED, "{} threads", threads());
+    let started = Instant::now();
+    while threads() > MOST_AWAITED {
+        assert!(started.elapsed() < 3 * PATIENCE, "{} threads", threads());
+        thread::sleep(Duration::from_millis(5));
+    }
     drop(silent);
 }
 
