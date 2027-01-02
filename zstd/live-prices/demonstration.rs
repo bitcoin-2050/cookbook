@@ -6,8 +6,9 @@ use std::io::Read;
 use std::net::{SocketAddr, TcpListener};
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::mpsc::{Receiver, channel};
 use std::thread;
+use std::time::Duration;
 
 use bitcoin2050_private_line::{
     Caller, Door, KnownPeer, OwnKey, PeopleInFolder, Person, new_key_files, serve,
@@ -20,14 +21,20 @@ use crate::prices::{Follower, PURPOSE, PriceSender};
 
 const TICKS: u64 = 1_000;
 const TRADES_PER_TICK: u64 = 10;
+/// The calls that came before the one that is said again: listened to, and with a bit changed.
+const CALLS_BEFORE_THE_REPLAY: usize = 2;
+/// The call of Ana, and the same one said again.
+const CALLS_OF_THE_REPLAY: usize = 2;
+/// A server that did not end a call after this long is broken.
+const LONG_ENOUGH: Duration = Duration::from_secs(30);
 
 /// The keys of the demonstration, in a folder that goes away at the end.
 pub struct Market {
     folder: PathBuf,
     pub address: SocketAddr,
     pub server: Person,
-    /// How many followers were let in.
-    let_in: Arc<AtomicUsize>,
+    /// For each call that the server has ended, whether the follower was let in.
+    ended_calls: Receiver<bool>,
 }
 
 pub fn run() -> Result<Vec<String>, Box<dyn Error>> {
@@ -49,10 +56,11 @@ pub fn run() -> Result<Vec<String>, Box<dyn Error>> {
     let has_come = prices.ends_with("trades came");
     show("they change one bit:", if has_come { &prices } else { "the call ends, without a price" });
 
-    let let_in = market.let_in.load(Ordering::SeqCst);
+    market.count_let_in(CALLS_BEFORE_THE_REPLAY)?;
     market.attacked(Attack::Replay, &ana)?;
     // One for Ana, and none for the call that was said again.
-    let replays = market.let_in.load(Ordering::SeqCst) - let_in - 1;
+    let let_in = market.count_let_in(CALLS_OF_THE_REPLAY)?;
+    let replays = let_in.checked_sub(1).ok_or("the server did not let Ana in")?;
     show("they say it all again:", &format!("let in {replays} times"));
     show("they stand in the middle:", &market.attacked(Attack::Between(PURPOSE), &ana)?.0);
     show("they call with their key:", &market.follows(market.address, &stranger));
@@ -73,18 +81,18 @@ impl Market {
         )?;
         let listener = TcpListener::bind("127.0.0.1:0")?;
         let address = listener.local_addr()?;
-        let let_in = Arc::new(AtomicUsize::new(0));
-        let count = Arc::clone(&let_in);
+        let (end_of_a_call, ended_calls) = channel();
         thread::spawn(move || {
             serve(&listener, &Arc::new(door), move |_, follower| {
+                let was_let_in = follower.is_ok();
                 if let Ok(follower) = follower {
-                    count.fetch_add(1, Ordering::SeqCst);
                     send_all(follower).ok(); // a follower that leaves is no failure
                 }
+                end_of_a_call.send(was_let_in).ok(); // the demonstration may be over
             })
         });
         let server = Person { name: "the server".to_owned(), ..server };
-        Ok(Self { folder, address, server, let_in })
+        Ok(Self { folder, address, server, ended_calls })
     }
 
     pub fn keys(&self, name: &str) -> Result<Caller, Box<dyn Error>> {
@@ -101,6 +109,17 @@ impl Market {
         let public = format!("{name}.public");
         fs::copy(self.folder.join(&public), self.followers().join(&public))?;
         Ok(key)
+    }
+
+    /// How many of the next `calls` were let in, once the server has ended them all: one that is said again may be let in a little later.
+    fn count_let_in(&self, calls: usize) -> Result<usize, Box<dyn Error>> {
+        let mut let_in = 0;
+        for _ in 0..calls {
+            if self.ended_calls.recv_timeout(LONG_ENOUGH)? {
+                let_in += 1;
+            }
+        }
+        Ok(let_in)
     }
 
     /// The public keys of those who may follow.
