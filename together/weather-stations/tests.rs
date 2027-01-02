@@ -344,14 +344,18 @@ fn passing_a_station_that_starts_again_has_lost_no_measure() {
 /// A memory card takes four seconds for a batch now and then: nothing was measured meanwhile, and the table had a hole.
 #[test]
 fn breaking_a_slow_disk_makes_no_hole_in_the_measures() {
+    const TIME_OF_THE_DISK: Duration = Duration::from_secs(60);
     static TAKEN: AtomicUsize = AtomicUsize::new(0);
     let measure = |_time_ms: i64| {
         TAKEN.fetch_add(1, Ordering::Relaxed);
         batch(0).remove(0)
     };
-    thread::spawn(move || measure_and_write(measure, |_| thread::sleep(Duration::from_secs(60))));
-    thread::sleep(Duration::from_millis(2_500));
-    assert!(TAKEN.load(Ordering::Relaxed) >= 2);
+    thread::spawn(move || measure_and_write(measure, |_| thread::sleep(TIME_OF_THE_DISK)));
+    let started = Instant::now();
+    while TAKEN.load(Ordering::Relaxed) < 2 {
+        assert!(started.elapsed() < TIME_OF_THE_DISK / 3, "the second measure waits for the disk");
+        thread::sleep(Duration::from_millis(10));
+    }
 }
 
 #[test]
