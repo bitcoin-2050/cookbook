@@ -4,12 +4,13 @@ use std::fs;
 use std::io;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use crate::answer_to;
 use crate::book::{Book, place_of};
 use crate::play::files_to_set;
 use crate::script::{Act, Hole, Script, Stays, commands_to_try, script_of};
-use crate::shell::{names_in, programs_in, read};
+use crate::shell::{leaves_something_at_work, names_in, programs_in, read};
 use crate::sources::{included_in, joined, without_comments};
 use crate::stage::{Screen, Stage};
 use crate::trades::{doors_for, doors_of, what_is_seen};
@@ -223,6 +224,28 @@ fn breaking_a_word_of_a_command_is_no_program_that_it_starts() {
     assert_eq!(programs(r#"curl -w '$(no)' "http://here$(serve link "a b")/x" y"#), "curl serve");
     assert_eq!(programs("for one in 1 2; do\n    dd if=$one\ndone"), "for dd done");
     assert_eq!(programs("(date; sleep 1) | log all"), "date sleep log");
+}
+
+/// The answer of a command that ends whole is awaited, however late it is read.
+#[test]
+fn derived_only_a_program_left_at_work_speaks_after_its_command() {
+    for at_work in ["sleep 5 &", "a & b", "for film in 1 2; do\n    encode \"$film\" &\ndone"] {
+        assert!(leaves_something_at_work(at_work), "{at_work}");
+    }
+    for over in ["a && b", "a 2>&1 | b", "a >&2", "a &> log", "curl 'http://here?a=1&b=2'"] {
+        assert!(!leaves_something_at_work(over), "{over}");
+    }
+}
+
+/// It speaks again once the next command has run: the two would wait for each other.
+#[test]
+fn neutral_nobody_waits_for_what_is_left_at_work() {
+    let waits = "(until [ -e asked ]; do sleep 1; done; echo later) &";
+    let started = Instant::now();
+    let (seen, ended) = played("at-work", &script(&[waits, "echo next; touch asked"]));
+    assert_eq!(ended, Ok(()));
+    assert!(seen.contains("\nnext\n") && seen.contains("\nlater\n"), "{seen}");
+    assert!(started.elapsed() < Duration::from_secs(20), "{:?}", started.elapsed());
 }
 
 #[test]

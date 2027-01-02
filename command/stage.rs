@@ -12,7 +12,7 @@ use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use crate::script::{Act, Hole, Script, Stays};
-use crate::shell::read;
+use crate::shell::{leaves_something_at_work, read};
 use crate::workshop::Built;
 
 /// A command that takes longer has no end: its page is wrong, or the computer is stuck.
@@ -21,6 +21,8 @@ const LONGEST_COMMAND: Duration = Duration::from_secs(120);
 const LONGEST_START: Duration = Duration::from_secs(100);
 /// For a program that does not say when it is ready.
 const TIME_TO_BE_READY: Duration = Duration::from_secs(1);
+/// A program has ended, and what it said is not all read yet: on a busy computer, whoever reads it comes late.
+const LONGEST_READING: Duration = Duration::from_secs(30);
 /// The programs that stay say their last words within this time.
 const LAST_WORDS: Duration = Duration::from_millis(600);
 const BETWEEN_TWO_LOOKS: Duration = Duration::from_millis(20);
@@ -175,7 +177,9 @@ impl<'play> Stage<'play> {
             return Err(format!("`{}` does not end", act.command).into());
         };
         // What it left at work, with `&`, may speak for longer: the next command does not wait for that.
-        wait_until(LAST_WORDS, || listener.is_finished());
+        let is_over = !leaves_something_at_work(&act.command);
+        let longest = if is_over { LONGEST_READING } else { LAST_WORDS };
+        wait_until(longest, || listener.is_finished());
         if !listener.is_finished() {
             self.listening.push(listener);
             return Ok(String::new());
@@ -224,7 +228,7 @@ impl<'play> Stage<'play> {
             thread::sleep(TIME_TO_BE_READY);
             // Another program had its port, for example: those that come next would speak to that one.
             if staying.child.try_wait()?.is_some() {
-                wait_until(LAST_WORDS, || staying.listener.is_finished());
+                wait_until(LONGEST_READING, || staying.listener.is_finished());
                 return Err(ended().into());
             }
             return Ok(());
@@ -243,7 +247,7 @@ impl<'play> Stage<'play> {
             drop(text);
             if staying.child.try_wait()?.is_some() {
                 // Its last words may still be on their way to the screen.
-                wait_until(LAST_WORDS, || staying.listener.is_finished());
+                wait_until(LONGEST_READING, || staying.listener.is_finished());
                 if staying.heard.text().contains(words) {
                     return Ok(());
                 }

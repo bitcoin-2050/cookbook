@@ -27,6 +27,26 @@ pub fn read(command: &str) -> Read {
     Read { words, ends_in_quotes: quote.is_some() }
 }
 
+/// Whether a command ends before a program that it starts: `backup & echo on its way`. In `a && b` and `a 2>&1`, the sign says something else.
+pub fn leaves_something_at_work(command: &str) -> bool {
+    let mut quote: Option<char> = None;
+    let mut before = ' ';
+    let mut characters = command.chars().peekable();
+    while let Some(character) = characters.next() {
+        let next = characters.peek().copied().unwrap_or(' ');
+        match quote {
+            Some(open) if character == open => quote = None,
+            None if character == '"' || character == '\'' => quote = Some(character),
+            None if character == '&' && !"&><|".contains(before) && !"&>".contains(next) => {
+                return true;
+            }
+            _ => {}
+        }
+        before = character;
+    }
+    false
+}
+
 /// Every word of a command that may be a program, wherever a shell starts one: `a && b "$(c)"` gives `a`, `b` and `c`.
 pub fn names_in(command: &str) -> impl Iterator<Item = &str> {
     let ends_a_name =
