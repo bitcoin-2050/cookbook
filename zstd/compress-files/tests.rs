@@ -1,8 +1,11 @@
 use std::fs::{self, File};
-use std::io::Write;
-use std::sync::Barrier;
+use std::io::{self, Write};
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::channel;
 use std::thread;
+use std::time::{Duration, Instant};
+
+use bitcoin2050_zstd::stream::decode_all;
 
 use super::*;
 use test_folder::{TestFolder, refusal};
@@ -11,6 +14,8 @@ use test_folder::{TestFolder, refusal};
 mod new_file_tests;
 #[path = "../shared/test_folder.rs"]
 mod test_folder;
+
+const LONG_ENOUGH: Duration = Duration::from_secs(5);
 
 fn report() -> Vec<u8> {
     (0..200_000).flat_map(|line| format!("line {line} of the report\n").into_bytes()).collect()
@@ -74,26 +79,45 @@ fn breaking_a_pipe_is_refused_at_once() {
     assert_eq!(refusal(open(&pipes[1])), refused(&pipes[1]));
 }
 
+/// A busy computer may leave the server aside until the packing is over: the log is packed then, with all that it had, and this is tried again.
+fn refusal_while_it_grows(log: &Path) -> io::Result<String> {
+    let started = Instant::now();
+    loop {
+        let bytes_before = fs::metadata(log)?.len();
+        let packed = match files::pack(log, level(3)) {
+            Ok(packed) if started.elapsed() < LONG_ENOUGH => packed,
+            outcome => return Ok(refusal(outcome)),
+        };
+        let copy = decode_all(fs::read(&packed)?.as_slice())?;
+        if (copy.len() as u64) < bytes_before {
+            return Ok("the copy lacks lines".to_owned());
+        }
+        fs::remove_file(packed)?;
+    }
+}
+
 /// A log that a server writes: the refusal counted bytes and frames.
 #[test]
 fn breaking_a_file_that_grows_is_refused_in_plain_words() {
     let folder = TestFolder::new("compress-grows");
     let path = folder.write("shop.log", &report());
     let is_over = AtomicBool::new(false);
-    let is_growing = Barrier::new(2);
+    let (says, has_written) = channel();
     let refused = thread::scope(|scope| {
-        scope.spawn(|| {
-            let mut log = File::options().append(true).open(&path).unwrap();
+        let (path, is_over) = (&path, &is_over);
+        // It takes `says` with it: when it fails before its first line, the test does not wait for ever.
+        scope.spawn(move || {
+            let mut log = File::options().append(true).open(path).unwrap();
             log.write_all(b"one more line\n").unwrap();
-            is_growing.wait();
+            says.send(()).unwrap();
             while !is_over.load(Ordering::Relaxed) {
                 log.write_all(b"one more line\n").unwrap();
             }
         });
-        is_growing.wait();
-        let refused = refusal(files::pack(&path, level(3)));
+        has_written.recv().expect("the server could not write");
+        let refused = refusal_while_it_grows(path);
         is_over.store(true, Ordering::Relaxed);
-        refused
+        refused.unwrap()
     });
     assert!(refused.ends_with("shop.log: it changed while it was packed"), "{refused}");
     assert_eq!(folder.names(), ["shop.log"]);
