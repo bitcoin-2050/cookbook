@@ -182,12 +182,12 @@ impl Hub {
     /// What the screen has not seen, then the last measure of each kind, then what comes. The numbers of the measures tell the screen which
     /// ones it has shown already.
     fn show(&self, screen: &Speaker, prefix: &str, known: &Place) -> Result<(), LinkError> {
-        let (latest, now) = {
+        // All three at one moment: a measure that came between two of them would be neither in the last ones nor in those to come.
+        let (latest, now, place) = {
             let state = lock(&self.state)?;
             let latest: Vec<_> = state.latest.values().cloned().collect();
-            (latest, self.recent.now().next)
+            (latest, self.recent.now().next, self.recent.place_after(known))
         };
-        let place = self.recent.place_after(known);
         screen.say(&[b"from here", &place.start, &place.next.to_le_bytes()])?;
         let mut next = place.next;
         while next < now {

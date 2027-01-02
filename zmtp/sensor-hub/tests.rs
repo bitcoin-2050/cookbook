@@ -1,4 +1,5 @@
 use std::net::TcpListener;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, channel};
 use std::time::Instant;
 
@@ -198,6 +199,35 @@ fn breaking_no_moment_is_good_to_take_an_alarm_away() {
     at_each_moment(12, |moment| {
         story(moment, true);
         story(moment, false);
+    });
+}
+
+/// Each screen is new, and comes while the kitchen speaks: from the first measure that it shows, none is missing.
+#[test]
+fn breaking_a_screen_that_comes_between_two_measures_misses_none() {
+    let house = start(&["kitchen"], &["hall"]);
+    let kitchen = house.sensor("kitchen");
+    let is_over = AtomicBool::new(false);
+    thread::scope(|scope| {
+        scope.spawn(|| {
+            let mut value = 0;
+            while !is_over.load(Ordering::Relaxed) {
+                // One after the other: a sensor that says more than the hub takes gives some of them up.
+                if kitchen.waiting() == 0 {
+                    kitchen.send("count", &value.to_string()).unwrap();
+                    value += 1;
+                }
+                thread::sleep(Duration::from_micros(200));
+            }
+        });
+        let screens: Vec<_> = (0..8).map(|_| house.screen("hall", "kitchen/count")).collect();
+        let shown = screens.iter().map(|screen| [(); 20].map(|()| screen.recv_timeout(PATIENCE)));
+        let shown: Vec<_> = shown.flatten().collect();
+        is_over.store(true, Ordering::Relaxed);
+        for line in shown {
+            let line = line.unwrap();
+            assert!(!line.contains("lost before"), "{line}");
+        }
     });
 }
 
