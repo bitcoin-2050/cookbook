@@ -142,7 +142,7 @@ impl Site {
         self.heard.lock().unwrap_or_else(PoisonError::into_inner).len()
     }
 
-    /// How many alerts the site has, once nothing has come for a moment: the thread that takes a call writes it down after it has answered.
+    /// How many alerts the site has, once nothing has come for a moment: a call that is said again, and let in, would be written down after the others.
     pub fn count_once_quiet(&self) -> usize {
         let mut count = self.count();
         loop {
