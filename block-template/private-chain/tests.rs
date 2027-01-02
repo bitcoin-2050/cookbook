@@ -673,9 +673,16 @@ fn open(patience: Duration) -> std::net::SocketAddr {
     address
 }
 
+/// Somebody who does not wait for ever for an answer that never comes.
+fn client_of(address: std::net::SocketAddr) -> TcpStream {
+    let client = TcpStream::connect(address).unwrap();
+    client.set_read_timeout(Some(2 * PATIENCE)).unwrap();
+    client
+}
+
 /// As a client asks, headers included.
 fn asked(address: std::net::SocketAddr, question: &str) -> (String, Value) {
-    let mut client = TcpStream::connect(address).unwrap();
+    let mut client = client_of(address);
     let length = question.len();
     write!(client, "POST / HTTP/1.1\r\nContent-Length: {length}\r\n\r\n{question}").unwrap();
     let mut answer = String::new();
@@ -692,10 +699,9 @@ fn derived_a_client_gets_its_answer_with_the_identifier_of_its_question() {
     assert_eq!(answer, json!({ "result": 2, "error": null, "id": "shop" }));
 }
 
-/// The two forms that clients write, and lists of questions. The answers are those of a node, down to the word.
 /// What the program answers to these bytes, when nothing more comes.
 fn answer_to_bytes(address: std::net::SocketAddr, bytes: &[u8]) -> String {
-    let mut client = TcpStream::connect(address).unwrap();
+    let mut client = client_of(address);
     client.write_all(bytes).unwrap();
     client.shutdown(std::net::Shutdown::Write).unwrap();
     let mut answer = String::new();
@@ -739,6 +745,7 @@ fn breaking_a_question_that_did_not_come_whole_is_not_read() {
     assert_eq!(answer_to_bytes(address, cut), "");
 }
 
+/// The two forms that clients write, and lists of questions. The answers are those of a node, down to the word.
 #[test]
 fn derived_each_question_is_answered_in_its_own_form() {
     let node = Mutex::new(node_of(2));
