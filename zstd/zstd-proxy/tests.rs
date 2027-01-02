@@ -35,14 +35,37 @@ fn in_front_of(answer: Vec<u8>) -> (SocketAddr, Receiver<Vec<u8>>) {
     let (asked, questions) = channel();
     thread::spawn(move || {
         let (mut connection, _) = server.accept().unwrap();
-        connection.set_read_timeout(Some(Duration::from_millis(200))).unwrap();
-        let mut question = Vec::new();
-        // Until the browser has said everything: it stays there, and waits.
-        let _ = connection.read_to_end(&mut question);
-        asked.send(question).unwrap();
+        asked.send(question_on(&mut connection)).unwrap();
         let _ = connection.write_all(&answer);
     });
     (proxy_of(server_address), questions)
+}
+
+/// All that the proxy says. It may be late in the middle, and once it has said everything, it stays there and waits.
+fn question_on(connection: &mut TcpStream) -> Vec<u8> {
+    let (mut question, mut piece) = (Vec::new(), vec![0; 64 * 1024]);
+    connection.set_read_timeout(Some(PATIENCE)).unwrap();
+    while !is_whole(&question) {
+        match connection.read(&mut piece) {
+            Ok(count @ 1..) => question.extend_from_slice(&piece[..count]),
+            _ => return question,
+        }
+    }
+    // What nobody announced would come right behind.
+    connection.set_read_timeout(Some(Duration::from_millis(200))).unwrap();
+    let _ = connection.read_to_end(&mut question);
+    question
+}
+
+/// The headers, and as many bytes as they announce.
+fn is_whole(question: &[u8]) -> bool {
+    let Some(end) = question.windows(4).position(|bytes| bytes == b"\r\n\r\n") else {
+        return false;
+    };
+    let headers = String::from_utf8_lossy(&question[..end]).to_ascii_lowercase();
+    let length = headers.lines().find_map(|line| line.strip_prefix("content-length:"));
+    let length: usize = length.map_or(0, |length| length.trim().parse().unwrap());
+    question.len() >= end + 4 + length
 }
 
 fn proxy_of(server: SocketAddr) -> SocketAddr {
@@ -330,10 +353,9 @@ fn heard_by_a_patient_server(request: &str, answer: &'static [u8]) -> String {
     let mut browser = TcpStream::connect(proxy).unwrap();
     browser.write_all(request.as_bytes()).unwrap();
     let (mut connection, _) = server.accept().unwrap();
-    connection.set_read_timeout(Some(Duration::from_millis(400))).unwrap();
-    let mut heard = Vec::new();
-    let _ = connection.read_to_end(&mut heard);
+    let mut heard = question_on(&mut connection);
     connection.write_all(answer).unwrap();
+    connection.set_read_timeout(Some(PATIENCE)).unwrap(); // until the proxy leaves
     let _ = connection.read_to_end(&mut heard);
     String::from_utf8(heard).unwrap()
 }
