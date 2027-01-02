@@ -15,6 +15,9 @@ use next_call::next_call;
 #[path = "../shared/next_call.rs"]
 mod next_call;
 
+/// The call and the greetings are in it too, and the thread of the node that answers them may begin late on a busy computer.
+const TIME_TO_SAY_NOTHING: Duration = Duration::from_secs(2);
+
 /// `localhost` leads to `::1` first, and a node that listens on `127.0.0.1` alone was said to refuse the connection.
 #[test]
 fn breaking_a_name_with_two_addresses_leads_to_the_one_that_listens() {
@@ -81,7 +84,7 @@ fn breaking_another_block_and_silence_are_errors() {
     let wanted = block_at(113).block_hash();
     let error = ask(Some(block_at(50)), wanted, PATIENCE).unwrap_err();
     assert!(error.starts_with(&format!("expected block {wanted}")), "{error}");
-    let error = ask(None, wanted, Duration::from_millis(300)).unwrap_err();
+    let error = ask(None, wanted, TIME_TO_SAY_NOTHING).unwrap_err();
     assert_eq!(error, "the block did not come in time: the peer may not have it");
 }
 
