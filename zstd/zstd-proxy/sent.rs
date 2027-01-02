@@ -16,7 +16,7 @@ use crate::web::{LONGEST_SILENCE, Refused, Visitor};
 
 /// For all the browsers together. One more byte, and whoever sends it is told to come back later.
 pub(crate) const MOST_WAITING_BYTES: u64 = if cfg!(test) { 20_000_000 } else { 2 << 30 };
-static WAITING_BYTES: AtomicU64 = AtomicU64::new(0);
+pub(crate) static WAITING_BYTES: AtomicU64 = AtomicU64::new(0);
 
 pub(crate) struct Sent {
     file: File,

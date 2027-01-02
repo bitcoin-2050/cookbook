@@ -1,4 +1,5 @@
 use std::net::{Ipv4Addr, TcpListener};
+use std::sync::atomic::Ordering;
 use std::sync::mpsc::{Receiver, channel};
 use std::time::{Duration, Instant};
 
@@ -6,7 +7,7 @@ use bitcoin2050_zstd::stream::read::Decoder;
 use bitcoin2050_zstd::{DecoderLimits, decompress};
 
 use super::*;
-use sent::MOST_WAITING_BYTES;
+use sent::{MOST_WAITING_BYTES, WAITING_BYTES};
 use shares::own_share_of;
 use web::{Body, PATIENCE, Request};
 
@@ -181,6 +182,16 @@ fn breaking_a_file_that_stops_half_way_never_reaches_the_server() {
     }
 }
 
+/// The proxy counts what it took, or gave, a moment after the line has carried it: on a busy computer, a long moment.
+fn until_so_many_bytes_wait(count: usize) {
+    let started = Instant::now();
+    let waiting = || WAITING_BYTES.load(Ordering::Relaxed);
+    while waiting() != count as u64 {
+        assert!(started.elapsed() < PATIENCE, "{} bytes wait, and not {count}", waiting());
+        thread::sleep(Duration::from_millis(5));
+    }
+}
+
 /// What waits on the disk has a limit, for all the browsers together, and there is room again once a file has gone on.
 #[test]
 fn breaking_too_many_files_at_once_are_told_to_come_back() {
@@ -194,12 +205,13 @@ fn breaking_too_many_files_at_once_are_told_to_come_back() {
     ]
     .concat();
     for _ in 0..2 {
+        until_so_many_bytes_wait(0);
         let (proxy, questions) = in_front_of(with_length("text/plain", b"thank you"));
         let nobody = proxy_of((Ipv4Addr::LOCALHOST, 9).into());
         // The first one has not said its last byte.
         let mut first = TcpStream::connect(proxy).unwrap();
         first.write_all(&request[..request.len() - 1]).unwrap();
-        thread::sleep(Duration::from_millis(500));
+        until_so_many_bytes_wait(half - 1);
         let mut second = TcpStream::connect(nobody).unwrap();
         second.write_all(&request).unwrap();
         let mut answered = String::new();
@@ -208,6 +220,7 @@ fn breaking_too_many_files_at_once_are_told_to_come_back() {
         let reason = "\r\n\r\ntoo many files are on their way, come back later\n";
         assert!(answered.ends_with(reason), "{answered}");
 
+        until_so_many_bytes_wait(half - 1);
         first.write_all(b"x").unwrap();
         answered.clear();
         first.read_to_string(&mut answered).unwrap();
