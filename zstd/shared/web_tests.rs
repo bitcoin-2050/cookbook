@@ -144,17 +144,21 @@ fn passing_whoever_speaks_is_answered_when_no_file_is_left() {
     });
     let address = address.unwrap();
 
+    // Nobody is sent away by then for having said nothing: whoever is answered has the place of somebody.
+    let before_the_silent_leave = PATIENCE * 4 / 5;
+    let started = Instant::now();
     let _silent: Vec<TcpStream> = (0..70).map(|_| TcpStream::connect(&address).unwrap()).collect();
     let is_answered = |answer: &std::io::Result<String>| {
         answer.as_ref().is_ok_and(|answer| answer.ends_with("\r\n\r\nhello"))
     };
     for _ in 0..5 {
         let mut answer = try_to_ask(&address, b"GET / HTTP/1.1\r\n\r\n");
-        if !is_answered(&answer) {
+        while !is_answered(&answer) && started.elapsed() < before_the_silent_leave {
             answer = try_to_ask(&address, b"GET / HTTP/1.1\r\n\r\n");
         }
         assert!(is_answered(&answer), "{answer:?}");
     }
+    assert!(started.elapsed() < before_the_silent_leave, "{:?}", started.elapsed());
 }
 
 #[test]
