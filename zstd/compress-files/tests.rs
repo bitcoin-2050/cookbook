@@ -1,5 +1,6 @@
 use std::fs::{self, File};
 use std::io::Write;
+use std::sync::Barrier;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
 
@@ -79,13 +80,17 @@ fn breaking_a_file_that_grows_is_refused_in_plain_words() {
     let folder = TestFolder::new("compress-grows");
     let path = folder.write("shop.log", &report());
     let is_over = AtomicBool::new(false);
+    let is_growing = Barrier::new(2);
     let refused = thread::scope(|scope| {
         scope.spawn(|| {
             let mut log = File::options().append(true).open(&path).unwrap();
+            log.write_all(b"one more line\n").unwrap();
+            is_growing.wait();
             while !is_over.load(Ordering::Relaxed) {
                 log.write_all(b"one more line\n").unwrap();
             }
         });
+        is_growing.wait();
         let refused = refusal(files::pack(&path, level(3)));
         is_over.store(true, Ordering::Relaxed);
         refused
