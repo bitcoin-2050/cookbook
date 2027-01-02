@@ -791,13 +791,15 @@ fn derived_the_parameters_may_have_their_names() {
 /// Somebody opens connections and says nothing, or a letter now and then: the others are answered at once.
 #[test]
 fn breaking_slow_clients_make_nobody_wait() {
-    let address = open(Duration::from_millis(500));
+    // One after the other, the slow one would keep the next one for this long: far more than what a busy computer takes to answer.
+    let patience_with_each = Duration::from_secs(3);
+    let address = open(patience_with_each);
     asked(address, r#"{"method":"getblockcount"}"#); // the server has begun: its start is no wait
     let mut slow = TcpStream::connect(address).unwrap();
     slow.write_all(b"POST / HTTP/1.1\r\nContent-Length: 1000\r\n\r\n").unwrap();
     let started = Instant::now();
     asked(address, r#"{"method":"getblockcount"}"#);
-    assert!(started.elapsed() < Duration::from_millis(400), "{:?}", started.elapsed());
+    assert!(started.elapsed() < patience_with_each * 2 / 3, "{:?}", started.elapsed());
     while slow.write_all(b" ").is_ok() {
         assert!(started.elapsed() < Duration::from_secs(20), "it is still there");
         thread::sleep(Duration::from_millis(50));

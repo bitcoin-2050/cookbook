@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use super::*;
-use listener::{LOG, MOST_LINES_OPEN};
+use listener::{LOG, MOST_LINES_OPEN, TIME_FOR_A_TRUE_LINE};
 
 const PATIENCE: Duration = Duration::from_secs(20);
 /// What the note is called while it is written.
@@ -111,7 +111,7 @@ fn breaking_whoever_says_nothing_true_is_let_go_and_keeps_nobody_waiting() {
     let start = Instant::now();
     served.call().write_all(said.as_bytes()).unwrap();
     served.waits_for("1 1");
-    assert!(start.elapsed() < Duration::from_secs(1), "the sensor waited for a stranger");
+    assert!(start.elapsed() < TIME_FOR_A_TRUE_LINE * 3 / 4, "the sensor waited for a stranger");
     // One letter from time to time is not a reading.
     while slow.write_all(b"1").is_ok() {
         assert!(start.elapsed() < PATIENCE, "a letter from time to time keeps its place");

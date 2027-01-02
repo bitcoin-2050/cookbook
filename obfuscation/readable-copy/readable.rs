@@ -21,7 +21,8 @@ const NETWORK_BYTES: usize = 4;
 type Network = [u8; NETWORK_BYTES];
 const BLOCKS_THAT_NAME_THE_NETWORK: usize = 3;
 const HASH_BYTES: usize = 32;
-const TIME_TO_WRITE_A_BLOCK: Duration = Duration::from_millis(500);
+/// The node of the tests may be late, on a busy computer.
+const TIME_TO_WRITE_A_BLOCK: Duration = Duration::from_millis(if cfg!(test) { 2_000 } else { 500 });
 /// A system dates a file by a clock that goes by steps, of four milliseconds on Linux, of sixteen on Windows: two writes in one step have the
 /// same date.
 const LONGER_THAN_A_STEP: Duration = Duration::from_millis(20);

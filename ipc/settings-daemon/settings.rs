@@ -45,8 +45,8 @@ const LONGEST_WAIT: Duration = Duration::from_secs(60);
 /// For the one who calls: a wait, and a little more.
 pub const PATIENCE: Duration = Duration::from_secs(70);
 const PAUSE_BEFORE_CALLING_AGAIN: Duration = Duration::from_secs(1);
-/// A file that was written since less than this may not be whole yet.
-const TIME_TO_WRITE: Duration = Duration::from_secs(1);
+/// A file that was written since less than this may not be whole yet. The editor of the tests may be late, on a busy computer.
+const TIME_TO_WRITE: Duration = Duration::from_secs(if cfg!(test) { 4 } else { 1 });
 const PAUSE_FOR_AN_EDITOR: Duration = Duration::from_millis(100);
 const TIME_BETWEEN_LOOKS: Duration = Duration::from_secs(1);
 

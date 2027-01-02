@@ -33,7 +33,7 @@ use crate::sealed::{ADDED_BYTES, Direction, KEY_BYTES, PairingKey, number_of};
 use crate::session::{Answering, Calling, Heard, NotSaid, Random, Received};
 
 /// What a stranger has to show their key, however slowly they send.
-const TIME_TO_COME_IN: Duration = Duration::from_secs(5);
+pub const TIME_TO_COME_IN: Duration = Duration::from_secs(5);
 /// Someone who has read nothing for so long is let go.
 const WRITE_PATIENCE: Duration = Duration::from_secs(10);
 /// How many may be at the door at once. One more, and one of them goes: those who have a key take a few milliseconds, and strangers who say
@@ -44,7 +44,7 @@ const MOST_STRANGERS: usize = 64;
 pub const MOST_LINES_OF_ONE: usize = 16;
 /// How long one line more waits for another one of its key to end by itself: many short calls at once take turns. Then the oldest gives way, since it may
 /// be the dead line of a machine that is back.
-const TIME_TO_TAKE_TURNS: Duration = Duration::from_secs(1);
+pub const TIME_TO_TAKE_TURNS: Duration = Duration::from_secs(1);
 /// How long a line that gives way may take to end.
 const TIME_TO_GIVE_WAY: Duration = Duration::from_secs(3);
 /// A name, a call and an answer are far below.

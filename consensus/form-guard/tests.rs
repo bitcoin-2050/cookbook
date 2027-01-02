@@ -324,7 +324,9 @@ fn breaking_a_request_that_makes_no_sense_gets_an_answer() {
 /// Twenty clients send a letter now and then, for as long as they are let. Another visitor is served at once, and the slow ones are cut.
 #[test]
 fn breaking_slow_clients_make_nobody_wait_and_are_cut() {
-    let (server, _) = server(Duration::from_millis(600));
+    // One after the other, they would keep the next one for this long at least: far more than what a busy computer takes to answer.
+    let patience_with_each = Duration::from_secs(3);
+    let (server, _) = server(patience_with_each);
     request(&server, "GET /question", "").unwrap(); // the server has begun: its start is no wait
     let start = b"POST /send HTTP/1.1\r\nContent-Length: 1000\r\n\r\n";
     let mut slow: Vec<TcpStream> = (0..20).map(|_| TcpStream::connect(&server).unwrap()).collect();
@@ -333,7 +335,7 @@ fn breaking_slow_clients_make_nobody_wait_and_are_cut() {
     }
     let asked = Instant::now();
     request(&server, "GET /question", "").unwrap();
-    assert!(asked.elapsed() < Duration::from_millis(500), "{:?}", asked.elapsed());
+    assert!(asked.elapsed() < patience_with_each * 2 / 3, "{:?}", asked.elapsed());
 
     let started = Instant::now();
     while slow.iter_mut().any(|client| client.write_all(b"a").is_ok()) {

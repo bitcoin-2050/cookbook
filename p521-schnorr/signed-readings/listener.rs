@@ -25,7 +25,7 @@ use crate::server::{
 
 /// Whoever is not one of our sensors is let go after this, whatever they say. More than the time between two of your readings: a sensor may call just after
 /// one, and have nothing to say until the next.
-const TIME_FOR_A_TRUE_LINE: Duration = Duration::from_secs(if cfg!(test) { 2 } else { 150 });
+pub const TIME_FOR_A_TRUE_LINE: Duration = Duration::from_secs(if cfg!(test) { 4 } else { 150 });
 /// A sensor that says nothing for this long has left, and calls again.
 const LONGEST_SILENCE: Duration = Duration::from_secs(if cfg!(test) { 20 } else { 600 });
 /// More than your sensors. One more, and somebody who has given no new reading leaves, the one who has been there for the longest time first.

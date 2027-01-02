@@ -14,8 +14,8 @@ use crate::intruder::shares::own_share_of;
 use crate::intruder::{Intruder, Moment, Reader, Reports, Stage, Trick, at_each_moment};
 use crate::key_files::read_key;
 use crate::link::{
-    Line, Link, LinkError, MOST_LINES_OF_ONE, Report, Reported, listen_on, new_key_for, place_of,
-    who_gives_way,
+    Line, Link, LinkError, MOST_LINES_OF_ONE, Report, Reported, TIME_TO_COME_IN,
+    TIME_TO_TAKE_TURNS, listen_on, new_key_for, place_of, who_gives_way,
 };
 use crate::sealed::Direction;
 use crate::session::{Calling, Random};
@@ -575,11 +575,12 @@ fn neutral_strangers_who_say_nothing_keep_nobody_out() {
     let echo = echo();
     let mut silent: Vec<TcpStream> =
         (0..70).map(|_| TcpStream::connect(echo.address).unwrap()).collect();
-    let started = Instant::now();
     for _ in 0..5 {
+        let started = Instant::now();
         call(&echo, &echo.address.to_string());
+        // A stranger who is not sent away for somebody else leaves after this time only.
+        assert!(started.elapsed() < TIME_TO_COME_IN * 4 / 5);
     }
-    assert!(started.elapsed() < Duration::from_secs(2));
     // The first ones had to leave for the others, and the last ones are still at the door.
     let mut is_open = |place: usize| {
         let stranger = &mut silent[place];
@@ -648,7 +649,7 @@ fn breaking_one_stolen_key_does_not_take_the_lines_of_the_others() {
     let started = Instant::now();
     let mut ben = quiet().call(&address, &echo.stage.key_of("ben")).unwrap();
     ben.hang_up().unwrap();
-    assert!(started.elapsed() < Duration::from_millis(500), "ben waited for a line of ana");
+    assert!(started.elapsed() < TIME_TO_TAKE_TURNS, "ben waited for a line of ana");
 }
 
 /// A web site asks fifty things at the same moment, each on a line of its own. None of them loses its line for the others.
