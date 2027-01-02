@@ -377,7 +377,7 @@ fn derived_who_holds_the_unfinished_file_finds_it_under_this_name() {
     let half = homes.0.join("race.csv.unfinished");
     let hold_and_end = || match transfer::open_for_us_alone(&half, "race.csv") {
         Ok(_held) => fs::remove_file(&half).map_err(|error| error.to_string()),
-        // On a busy computer, the three others may have it by turns for a whole second.
+        // On a busy computer, the three others may have it by turns for as long as we try.
         Err(error) if error.to_string().starts_with("another call is still sending") => Ok(()),
         Err(error) => Err(error.to_string()),
     };
@@ -514,6 +514,38 @@ fn breaking_a_link_in_the_inbox_is_not_followed() {
     assert_eq!(fs::read(&thesis).unwrap(), b"years of work");
     assert_eq!(fs::metadata(&thesis).unwrap().permissions().mode() & 0o044, 0o044);
     assert!(!homes.0.join("nowhere").exists());
+}
+
+/// A file that nobody may write in, not even Ben: the second name goes away all the same.
+#[cfg(unix)]
+#[test]
+fn breaking_a_second_name_of_a_closed_file_keeps_nothing_out() {
+    use std::os::unix::fs::PermissionsExt;
+    let homes = Homes::new("closed");
+    let (thesis, half) = (homes.file("thesis", b"years of work"), homes.0.join("a.txt.unfinished"));
+    fs::set_permissions(&thesis, PermissionsExt::from_mode(0o400)).unwrap();
+    fs::hard_link(&thesis, &half).unwrap();
+    let file = transfer::open_for_us_alone(&half, "a.txt").unwrap();
+    assert_eq!(file.metadata().unwrap().len(), 0);
+    assert_eq!(fs::read(&thesis).unwrap(), b"years of work");
+}
+
+/// For an instant, a file that came whole has two names: its own, and the one that it had on its way. The next call took the second one away at this moment,
+/// and both heard "No such file or directory".
+#[test]
+fn breaking_a_file_that_is_given_its_name_is_left_to_its_call() {
+    let homes = Homes::new("two-names");
+    let half = homes.0.join("race.csv.unfinished");
+    let first = transfer::open_for_us_alone(&half, "race.csv").unwrap();
+    fs::hard_link(&half, homes.0.join("race.csv")).unwrap();
+    thread::scope(|scope| {
+        let second = scope.spawn(|| transfer::open_for_us_alone(&half, "race.csv").unwrap());
+        thread::sleep(Duration::from_millis(200));
+        fs::remove_file(&half).unwrap(); // the first call ends: this name is still there
+        drop(first);
+        assert_eq!(second.join().unwrap().metadata().unwrap().len(), 0);
+    });
+    assert!(half.exists());
 }
 
 /// The same without a link, which Windows lets nobody make but an administrator: a second name asks for nothing there.

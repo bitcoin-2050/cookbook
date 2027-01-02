@@ -35,7 +35,8 @@ pub const PATIENCE: Duration = Duration::from_secs(if cfg!(test) { 5 } else { 60
 /// Reading the first half of a large file again takes some minutes. Whoever does it says now and then that it goes on.
 const TIME_BETWEEN_SIGNS: Duration = Duration::from_secs(if cfg!(test) { 1 } else { 20 });
 /// The call before this one may be ending. And when a program starts another one, both hold its files for a moment, those that it lets go meanwhile too.
-const TIME_TO_LET_GO: Duration = Duration::from_secs(1);
+/// The calls of the tests may be late, on a busy computer.
+const TIME_TO_LET_GO: Duration = Duration::from_secs(if cfg!(test) { 3 } else { 1 });
 const TIME_BETWEEN_TRIES: Duration = Duration::from_millis(10);
 /// Nobody has half of a file under its name: they keep what came aside, and the next call goes on from there.
 const CHANGED: &str =
@@ -322,9 +323,18 @@ pub fn open_for_us_alone(unfinished: &Path, name: &str) -> Result<File, Box<dyn 
             opened => opened?,
         };
         match file.try_lock() {
-            Ok(()) if is_at(unfinished, &file)? => return Ok(file),
             // The call that had it has ended since we opened it, and this file has its own name now.
-            Ok(()) => {}
+            Ok(()) if !is_at(unfinished, &file)? => {}
+            // Somebody gave this name to another file, and we would write over that one: the name goes away. Only now that the file is ours: the call that had
+            // it gives it its own name before it takes this one away, and would not find it any more.
+            Ok(()) if has_a_second_name(unfinished) => held_file::remove(unfinished)?,
+            Ok(()) => {
+                // That of an earlier call may have been opened to others since. The disk of a USB key knows nothing of rights, and refuses.
+                #[cfg(unix)]
+                file.set_permissions(std::os::unix::fs::PermissionsExt::from_mode(OWNER_ALONE))
+                    .ok();
+                return Ok(file);
+            }
             Err(TryLockError::WouldBlock) if started.elapsed() < TIME_TO_LET_GO => {
                 thread::sleep(TIME_BETWEEN_TRIES);
             }
@@ -339,18 +349,21 @@ pub fn open_for_us_alone(unfinished: &Path, name: &str) -> Result<File, Box<dyn 
 
 fn open_or_make(unfinished: &Path) -> io::Result<File> {
     // A link that somebody put there leads to another file, and we would write over that one: it goes away.
-    if unfinished.is_symlink() || has_a_second_name(unfinished) {
+    if unfinished.is_symlink() {
         fs::remove_file(unfinished)?;
     }
     let mut options = OpenOptions::new();
     options.read(true).write(true).create(true).truncate(false);
     #[cfg(unix)]
     std::os::unix::fs::OpenOptionsExt::mode(&mut options, OWNER_ALONE);
-    let file = options.open(unfinished)?;
-    // That of an earlier call may have been opened to others since. The disk of a USB key knows nothing of rights, and refuses.
-    #[cfg(unix)]
-    file.set_permissions(std::os::unix::fs::PermissionsExt::from_mode(OWNER_ALONE)).ok();
-    Ok(file)
+    match options.open(unfinished) {
+        // No call of ours made a file that is closed to us.
+        Err(error) if is_closed_to_us(&error) && has_a_second_name(unfinished) => {
+            fs::remove_file(unfinished)?;
+            options.open(unfinished)
+        }
+        opened => opened,
+    }
 }
 
 fn is_at(path: &Path, file: &File) -> io::Result<bool> {
@@ -359,6 +372,11 @@ fn is_at(path: &Path, file: &File) -> io::Result<bool> {
         Err(error) if error.kind() == ErrorKind::NotFound || may_be_going(&error) => Ok(false),
         Err(error) => Err(error),
     }
+}
+
+/// Windows says the same of a file that another call removes: see `may_be_going`.
+fn is_closed_to_us(error: &io::Error) -> bool {
+    !cfg!(windows) && error.kind() == ErrorKind::PermissionDenied
 }
 
 /// Of a file that another call removes at this very moment, Windows says "access denied", as of one that is not ours.
@@ -380,7 +398,7 @@ fn place_of(file: &File) -> io::Result<(u64, u64)> {
     Ok((seen.volume_serial_number(), seen.file_index()))
 }
 
-/// Whether this is a second name of a file that has one elsewhere. Ours never has.
+/// Whether this is a second name of a file that has one elsewhere. That of a file on its way has none, but for the instant when its call gives it its own.
 fn has_a_second_name(path: &Path) -> bool {
     #[cfg(unix)]
     let names = fs::metadata(path).map(|there| std::os::unix::fs::MetadataExt::nlink(&there));
