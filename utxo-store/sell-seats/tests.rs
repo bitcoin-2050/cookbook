@@ -405,6 +405,8 @@ fn breaking_a_file_whose_names_are_not_clear_is_refused() {
 #[cfg(unix)]
 #[test]
 fn breaking_a_disk_that_fails_closes_the_office_for_an_instant_only() {
+    // A buyer has a thread, and a small computer does not give thousands of them at once.
+    const SEATS_OF_ONE_BUYER: usize = 10;
     let folder = TestFolder::new("fails");
     let seats: Vec<String> = (0..2_300).map(|seat| format!("S{seat}")).collect();
     let hall = seats.iter().cloned().collect();
@@ -415,9 +417,19 @@ fn breaking_a_disk_that_fails_closes_the_office_for_an_instant_only() {
     let is_done = while_no_file_can_be_added(&folder.0, || {
         thread::scope(|scope| {
             let (office, buyer) = (&office, &buyer);
-            let buy = |seat| scope.spawn(move || (seat, office.buy(seat, buyer)));
-            let people: Vec<_> = seats[1..].iter().map(|seat| buy(seat)).collect();
-            answers.extend(people.into_iter().map(|person| person.join().unwrap()));
+            let people: Vec<_> = seats[1..]
+                .chunks(SEATS_OF_ONE_BUYER)
+                .map(|wanted| {
+                    scope.spawn(move || {
+                        let buy = |seat: &String| office.buy(seat, buyer);
+                        wanted.iter().map(buy).collect::<Vec<_>>()
+                    })
+                })
+                .collect();
+            for (wanted, person) in seats[1..].chunks(SEATS_OF_ONE_BUYER).zip(people) {
+                let of_this_buyer = person.join().unwrap();
+                answers.extend(wanted.iter().map(String::as_str).zip(of_this_buyer));
+            }
         });
     });
     if !is_done {
@@ -425,7 +437,7 @@ fn breaking_a_disk_that_fails_closes_the_office_for_an_instant_only() {
     }
     let failed = answers.iter().filter(|(_, answer)| matches!(answer, Answer::Failed(_)));
     assert!(failed.count() > 0, "the disk did not fail");
-    answers.push((&seats[0], office.buy(&seats[0], "ana")));
+    answers.push((seats[0].as_str(), office.buy(&seats[0], "ana")));
     assert!(matches!(answers.last(), Some((_, Answer::Sold { .. }))), "it is still closed");
     see_that_each_is_kept_once(&answers, &sales_after(office, &folder));
 }
