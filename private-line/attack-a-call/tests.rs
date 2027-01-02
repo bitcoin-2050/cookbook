@@ -34,7 +34,13 @@ fn naive_program() -> (SocketAddr, Receiver<String>) {
 fn on_the_way(target: SocketAddr, kind: Attack) -> (SocketAddr, JoinHandle<Loot>) {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let address = listener.local_addr().unwrap();
-    (address, thread::spawn(move || attack(&listener, target, kind).unwrap()))
+    let (says, is_there) = channel();
+    let attacker = thread::spawn(move || {
+        says.send(()).unwrap();
+        attack(&listener, target, kind).unwrap()
+    });
+    is_there.recv().unwrap();
+    (address, attacker)
 }
 
 /// Two writes, as a call has.

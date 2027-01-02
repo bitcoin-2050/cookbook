@@ -1,4 +1,5 @@
 use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpListener};
+use std::sync::mpsc::channel;
 use std::thread;
 use std::time::Instant;
 
@@ -58,16 +59,20 @@ fn network_of(count: usize, others: &[SocketAddr]) -> Vec<SocketAddr> {
     let doors: Vec<_> = (0..count).map(|_| TcpListener::bind("127.0.0.1:0").unwrap()).collect();
     let addresses: Vec<_> = doors.iter().map(|door| door.local_addr().unwrap()).collect();
     let known = [addresses.as_slice(), others].concat();
+    let (says, is_there) = channel();
     for (place, door) in doors.into_iter().enumerate() {
+        let says = says.clone();
         let known = known.clone();
         let mut me = LocalNode::client(UserAgent::new(b"/node:1.0/".to_vec()).unwrap());
         me.start_height = i32::try_from(place).unwrap();
         thread::spawn(move || {
+            says.send(()).unwrap();
             loop {
                 answer_a_call(&door, &me, &known);
             }
         });
     }
+    (0..count).for_each(|_| is_there.recv().unwrap());
     addresses
 }
 
@@ -205,9 +210,12 @@ fn derived_the_name_of_a_node_does_not_move_the_cursor() {
     let door = TcpListener::bind("127.0.0.1:0").unwrap();
     let address = door.local_addr().unwrap();
     let name = b"/node\x1b[2J\n127.0.0.1:1 /another/".to_vec();
+    let (says, is_there) = channel();
     thread::spawn(move || {
+        says.send(()).unwrap();
         answer_a_call(&door, &LocalNode::client(UserAgent::new(name).unwrap()), &[]);
     });
+    is_there.recv().unwrap();
     let (_, node) = greet(address, Network::Regtest, &myself(), SHORT_PATIENCE).unwrap();
     assert_eq!(node.software, "/node\u{fffd}[2J\u{fffd}127.0.0.1:1 /another/");
 }

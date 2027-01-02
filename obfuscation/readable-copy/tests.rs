@@ -1,6 +1,7 @@
 use std::fs::File;
 use std::io::{Seek, SeekFrom, Write};
 use std::path::PathBuf;
+use std::sync::mpsc::channel;
 use std::time::{Duration, SystemTime};
 
 use bitcoin2050_obfuscation::{ObfuscationKey, key_of_contents};
@@ -224,11 +225,14 @@ fn inverse_a_block_that_comes_back_takes_its_place_in_the_copy() {
 #[test]
 fn neutral_a_node_that_is_writing_is_waited_for() {
     let folder = node("readable-writing", &two_blocks()[..blocks(1).len() + 100], 1_000);
+    let (says, is_there) = channel();
     std::thread::scope(|scope| {
         scope.spawn(|| {
+            says.send(()).unwrap();
             std::thread::sleep(Duration::from_millis(100));
             write_as_a_node(&folder, &two_blocks(), 1_000);
         });
+        is_there.recv().unwrap();
         assert_eq!(copied(&folder).unwrap().unwrap().blocks, 2);
     });
     assert!(fs::read(folder.join("copy")).unwrap() == two_blocks());

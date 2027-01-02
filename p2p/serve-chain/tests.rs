@@ -17,12 +17,13 @@ fn sample() -> Vec<Block> {
 
 /// Serves one caller of the sample, and gives the address.
 fn start(blocks_to_come: usize, time_between_blocks: Duration) -> SocketAddr {
-    let chain = Chain::new(sample(), blocks_to_come, time_between_blocks);
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let address = listener.local_addr().unwrap();
     thread::spawn(move || {
         let settings = ConnectionSettings::new(Network::Regtest, PATIENCE);
         let caller = PeerConnection::accept(&listener, &settings).unwrap();
+        // Its clock starts here: a block that came before the caller would not be announced.
+        let chain = Chain::new(sample(), blocks_to_come, time_between_blocks);
         // How a caller leaves is no matter here.
         let _ = chain.serve(caller);
     });

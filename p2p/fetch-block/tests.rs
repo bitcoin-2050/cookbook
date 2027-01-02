@@ -1,4 +1,5 @@
 use std::net::{SocketAddr, TcpListener};
+use std::sync::mpsc::channel;
 use std::thread::JoinHandle;
 
 use bitcoin2050_p2p::connection::ConnectionSettings;
@@ -38,7 +39,9 @@ fn block_at(height: usize) -> Block {
 fn node_that_has(answer: Option<Block>) -> (SocketAddr, JoinHandle<()>) {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let address = listener.local_addr().unwrap();
+    let (says, is_there) = channel();
     let node = std::thread::spawn(move || {
+        says.send(()).unwrap();
         let settings = ConnectionSettings::new(Network::Regtest, PATIENCE);
         let mut caller = next_call(listener, settings);
         let me = LocalNode::client(UserAgent::new(b"/node:1.0/".to_vec()).unwrap());
@@ -55,6 +58,7 @@ fn node_that_has(answer: Option<Block>) -> (SocketAddr, JoinHandle<()>) {
             }
         }
     });
+    is_there.recv().unwrap();
     (address, node)
 }
 

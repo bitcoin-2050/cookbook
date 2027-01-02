@@ -785,6 +785,7 @@ fn derived_the_parameters_may_have_their_names() {
 #[test]
 fn breaking_slow_clients_make_nobody_wait() {
     let address = open(Duration::from_millis(500));
+    asked(address, r#"{"method":"getblockcount"}"#); // the server has begun: its start is no wait
     let mut slow = TcpStream::connect(address).unwrap();
     slow.write_all(b"POST / HTTP/1.1\r\nContent-Length: 1000\r\n\r\n").unwrap();
     let started = Instant::now();

@@ -491,13 +491,16 @@ fn breaking_a_file_that_an_editor_is_writing_is_waited_for() {
     settings.set("theme", "dark").unwrap();
     fs::write(place.file(), "").unwrap();
     settings.look().unwrap();
+    let (says, is_there) = channel();
     let editor = thread::spawn({
         let file = place.file();
         move || {
+            says.send(()).unwrap();
             thread::sleep(Duration::from_millis(500));
             fs::write(file, "theme=dark\nprinter=hp\n").unwrap();
         }
     });
+    is_there.recv().unwrap();
     settings.set("volume", "3").unwrap();
     editor.join().unwrap();
     let lines = "theme=dark\nprinter=hp\nvolume=3\n";

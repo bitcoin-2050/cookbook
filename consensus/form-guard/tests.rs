@@ -322,6 +322,7 @@ fn breaking_a_request_that_makes_no_sense_gets_an_answer() {
 #[test]
 fn breaking_slow_clients_make_nobody_wait_and_are_cut() {
     let (server, _) = server(Duration::from_millis(600));
+    request(&server, "GET /question", "").unwrap(); // the server has begun: its start is no wait
     let start = b"POST /send HTTP/1.1\r\nContent-Length: 1000\r\n\r\n";
     let mut slow: Vec<TcpStream> = (0..20).map(|_| TcpStream::connect(&server).unwrap()).collect();
     for client in &mut slow {

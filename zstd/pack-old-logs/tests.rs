@@ -2,6 +2,7 @@ use std::fs::{self, File};
 use std::io::{Seek, SeekFrom, Write};
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
+use std::sync::mpsc::channel;
 use std::thread;
 use std::time::Instant;
 
@@ -106,7 +107,9 @@ fn breaking_a_log_opened_meanwhile_stays() {
         let whole = text(1).repeat(80);
         let log = write_log(&folder, "access.log", &whole, 10);
         let (path, place) = (log.clone(), folder.to_path_buf());
+        let (says, is_there) = channel();
         let server = thread::spawn(move || {
+            says.send(()).unwrap();
             let start = Instant::now();
             // The copy has begun.
             while fs::read_dir(&place).unwrap().count() == 1 {
@@ -118,6 +121,7 @@ fn breaking_a_log_opened_meanwhile_stays() {
             }
             own_log.write_all(b"GET /today 200\n").unwrap();
         });
+        is_there.recv().unwrap();
         assert!(pack(&log, IfHidden::PackIt).unwrap().is_none(), "{keeps_it_open}");
         server.join().unwrap();
         assert_eq!(folder.names(), ["access.log"]);
